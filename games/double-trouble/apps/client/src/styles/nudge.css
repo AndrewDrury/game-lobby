@@ -24,7 +24,8 @@
   box-shadow: 0 8px 32px rgb(0 0 0 / 0.45);
   animation:
     nudge-shake 700ms ease-in-out 2,
-    nudge-pulse 1.4s ease-in-out 0.7s infinite;
+    nudge-pulse 1.4s ease-in-out 0.7s 3,
+    nudge-out 400ms ease-in 4.6s forwards;
 }
 .nudge-title {
   font-size: 1.6rem;
@@ -47,6 +48,13 @@
   40%,
   80% {
     translate: 8px;
+  }
+}
+/* The notice makes way for the bars again; the buttons keep pulsing. */
+@keyframes nudge-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
   }
 }
 @keyframes nudge-pulse {

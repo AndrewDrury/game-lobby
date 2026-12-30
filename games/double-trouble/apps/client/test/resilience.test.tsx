@@ -170,7 +170,7 @@ describe("waiting for somebody who is offline", () => {
   const offline = () => seatsOffline(makeGameView({ version: 5, turn: 2 }), 2);
 
   it("names the player and counts down", () => {
-    connect({ ...offline(), waiting: { seatId: seatIdOf(2), ms: 60_000 } });
+    connect({ ...offline(), waiting: { seatId: seatIdOf(2), ms: 60_000, idle: false } });
     expect(screen.getByTestId("paused-banner").textContent).toContain("Dev");
     expect(screen.getByTestId("paused-banner").textContent).toContain("60");
     wait(10_000);

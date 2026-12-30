@@ -90,7 +90,7 @@ export const game: Record<keyof typeof en, string> = {
   "log.wipe_one": "{name} perd {count} carte",
   "log.wipe_other": "{name} perd {count} cartes",
   "log.play": "{name} donne {card} à {target}",
-  "log.playSelf": "{name} garde {card}",
+  "log.playSelf": "{name} prend {card}",
   "log.steal": "{name} vole {card} à {from}",
   "log.discard": "{name} retire {card} à {from}",
   "log.swap": "{name} échange {a} ({from}) et {b} ({to})",
@@ -167,4 +167,7 @@ export const game: Record<keyof typeof en, string> = {
   "chooser.tapAny": "Touche un joueur, ou toi-même.",
   "chooser.tapPlayer": "Touche un joueur.",
   "rematch.none": "Pas de revanche cette fois. Tu peux redemander.",
+  "away.idle": "{name} prend du temps. La partie continue dans {n} s.",
+  "away.hurry": "Les autres attendent. Le jeu décide pour toi dans {n} s.",
+  "rematch.refused": "{name} ne veut pas de revanche maintenant.",
 };

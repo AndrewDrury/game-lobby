@@ -17,6 +17,8 @@ export interface AppState {
   /** When (epoch ms, client clock) we first saw each seat offline. */
   offlineSince: Record<string, number>;
   rematch: RematchOffer | null;
+  /** Why the last rematch request came to nothing, in words. */
+  refusal: string | null;
 }
 
 type Listener = (state: AppState) => void;
@@ -28,6 +30,7 @@ const initial: AppState = {
   epoch: 0,
   offlineSince: {},
   rematch: null,
+  refusal: null,
 };
 
 let state: AppState = initial;
@@ -57,7 +60,7 @@ export function applyView(v: ViewMessage): boolean {
   const gameChanged =
     cur !== null &&
     (cur.code !== v.code || cur.game?.round !== v.game?.round || cur.game?.phase !== v.game?.phase);
-  if (gameChanged) set({ rematch: null });
+  if (gameChanged) set({ rematch: null, refusal: null });
   if (cur && v.version < cur.version) return false;
   // Presence-only changes (socket auth/close) keep the same version: accept an equal-version
   // view for the same game only when its seat data differs. Game.tsx diffs per version, so no
@@ -92,11 +95,11 @@ function seatsDiffer(a: ViewMessage["seats"], b: ViewMessage["seats"]): boolean 
 
 /** Forget the current view (leaving a game, switching to another code). */
 export function clearView(): void {
-  set({ view: null, offlineSince: {}, rematch: null });
+  set({ view: null, offlineSince: {}, rematch: null, refusal: null });
 }
 
-export function applyRematch(offer: RematchOffer | null): void {
-  set({ rematch: offer });
+export function applyRematch(offer: RematchOffer | null, refusal: string | null = null): void {
+  set({ rematch: offer, refusal });
 }
 
 export function setStatus(status: SocketStatus): void {

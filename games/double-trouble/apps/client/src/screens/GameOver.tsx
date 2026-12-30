@@ -17,6 +17,7 @@ export interface GameOverProps {
   rematchBusy: boolean;
   send: (m: ClientMessage) => boolean;
   rematch?: RematchOffer | null;
+  refusal?: string | null;
   onRematch: () => void;
   rematchHighlight?: boolean;
   onHome: () => void;
@@ -32,6 +33,7 @@ export function GameOver({
   rematchBusy,
   send,
   rematch = null,
+  refusal = null,
   onRematch,
   rematchHighlight = false,
   onHome,
@@ -70,8 +72,15 @@ export function GameOver({
   const eligible = view.seats.some(
     (s) => s.seatId === view.you.seatId && s.left !== true && s.kind === "human",
   );
+  // "Look first, answer later": the offer stays open behind the Rematch button.
+  const [laterFor, setLaterFor] = useState<number | null>(null);
   const actions = (
     <>
+      {refusal && !rematch ? (
+        <p class="g-refusal" role="status">
+          {refusal}
+        </p>
+      ) : null}
       <Button onClick={() => setShowRounds(true)}>{t("over.rounds")}</Button>
       {eligible ? (
         <div class={rematchHighlight ? "rematch-highlight" : undefined}>
@@ -147,7 +156,14 @@ export function GameOver({
           </section>
         </div>
       ) : null}
-      {rematch ? <RematchPopup view={view} offer={rematch} send={send} /> : null}
+      {rematch && laterFor !== rematch.expiresAt ? (
+        <RematchPopup
+          view={view}
+          offer={rematch}
+          send={send}
+          onLater={() => setLaterFor(rematch.expiresAt)}
+        />
+      ) : null}
     </div>
   );
 }

@@ -2,7 +2,7 @@
 import type { Command, GameEvent } from "@dt/engine";
 import type { ErrorMessage, RematchOffer, ViewMessage } from "@dt/protocol";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { openPanel, useChat } from "../chat/store";
+import { closePanel, openPanel, useChat } from "../chat/store";
 import { ActionBar } from "../components/ActionBar";
 import { AwayControls } from "../components/AwayControls";
 import { BottomSheet } from "../components/BottomSheet";
@@ -39,6 +39,9 @@ export const LAST_CARD_MS = 1600;
 /** New buttons ignore taps for this long. */
 export const SETTLE_MS = 250;
 
+/** Up to this height the log beside the table is hidden (game.css). */
+const LOW_PX = 520;
+
 /** Number keys rest this long when the options change under the player's fingers. */
 export const KEYS_MOVED_MS = 900;
 
@@ -52,7 +55,7 @@ export function Game({ code }: { code: string }) {
   /** Counts refused commands, so the buttons come back. */
   const [refused, setRefused] = useState(0);
   useBackGuard(goHome);
-  const { view: storeView, status, toast, epoch, rematch } = useAppState();
+  const { view: storeView, status, toast, epoch, rematch, refusal } = useAppState();
   const view = storeView?.code === code ? storeView : null;
   const conn = useGameSocket(code, (e: ErrorMessage) => {
     if (e.command === "play") setRefused((n) => n + 1);
@@ -102,6 +105,7 @@ export function Game({ code }: { code: string }) {
       conn={conn}
       refused={refused}
       rematch={rematch}
+      refusal={refusal}
     />
   );
 }
@@ -113,9 +117,19 @@ export interface BoardProps {
   conn: ReturnType<typeof useGameSocket>;
   refused: number;
   rematch?: RematchOffer | null;
+  /** Why the last rematch request came to nothing. */
+  refusal?: string | null;
 }
 
-export function Board({ view, status, toast, conn, refused, rematch = null }: BoardProps) {
+export function Board({
+  view,
+  status,
+  toast,
+  conn,
+  refused,
+  rematch = null,
+  refusal = null,
+}: BoardProps) {
   const viewport = useViewport();
   const chat = useChat();
   const [panel, setPanel] = useState<Panel>(null);
@@ -203,7 +217,6 @@ export function Board({ view, status, toast, conn, refused, rematch = null }: Bo
   useEffect(() => {
     if (hadOffer.current && !rematch) {
       setRematchBusy(false);
-      if (gameOver && hadOffer.current === view.you.seatId) showToast(t("rematch.none"));
     }
     hadOffer.current = rematch?.fromSeatId ?? null;
   }, [rematch]);
@@ -213,6 +226,10 @@ export function Board({ view, status, toast, conn, refused, rematch = null }: Bo
     import("../components/lateUi").then(setLate);
   }, []);
   useWakeLock(!gameOver);
+  // A chat left open on the results must not cover the first cards of the next game.
+  useEffect(() => {
+    if (!gameOver) closePanel();
+  }, [gameOver]);
   useEffect(() => {
     if (gameOver) void import("../game/recordResult").then((m) => m.recordResult(view));
   }, [gameOver]);
@@ -289,7 +306,12 @@ export function Board({ view, status, toast, conn, refused, rematch = null }: Bo
         <main class="g-main">
           <div class="g-table">
             <Players view={view} />
-            <Stage view={view} onLog={() => setLogOpen(true)} />
+            <Stage
+              view={view}
+              onLog={
+                viewport === "phone" || innerHeight <= LOW_PX ? () => setLogOpen(true) : undefined
+              }
+            />
           </div>
           <div class="g-hand">
             <MyLine view={view} />
@@ -309,9 +331,7 @@ export function Board({ view, status, toast, conn, refused, rematch = null }: Bo
       <p class="sr-only" role="status" aria-live="polite" data-testid="announce">
         {lastLine(view)}
       </p>
-      {gameOver ? null : (
-        <ChatLayer send={conn.send} myMove={mine !== null} phone={viewport === "phone"} />
-      )}
+      <ChatLayer send={conn.send} myMove={mine !== null} phone={viewport === "phone"} />
       {toast ? <div class="g-toast">{toast}</div> : null}
       {logOpen ? (
         <BottomSheet title={t("log.title")} onClose={() => setLogOpen(false)}>
@@ -331,8 +351,13 @@ export function Board({ view, status, toast, conn, refused, rematch = null }: Bo
           rematchBusy={rematchBusy}
           send={conn.send}
           rematch={rematch}
+          refusal={refusal}
           rematchHighlight={rematch !== null && rematch.fromSeatId !== view.you.seatId}
-          onRematch={() => setRematchBusy(conn.send({ type: "rematchRequest" }))}
+          onRematch={() =>
+            rematch && rematch.fromSeatId !== view.you.seatId
+              ? conn.send({ type: "rematchAccept" })
+              : setRematchBusy(conn.send({ type: "rematchRequest" }))
+          }
           onHome={goHome}
         />
       ) : null}

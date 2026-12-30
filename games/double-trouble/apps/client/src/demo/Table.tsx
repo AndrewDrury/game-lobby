@@ -133,7 +133,8 @@ export function DemoTable({
         left: p.left || (i === 1 && !!sc.left),
       })),
     },
-    waiting: sc.away && s.pending?.seat === 1 ? { seatId: seatId(1), ms: 60_000 } : null,
+    waiting:
+      sc.away && s.pending?.seat === 1 ? { seatId: seatId(1), ms: 60_000, idle: false } : null,
     roundBreak:
       s.phase === "ROUND_END"
         ? { ready: [], ms: Math.max(0, (breakEnds.current ?? Date.now()) - Date.now()) }

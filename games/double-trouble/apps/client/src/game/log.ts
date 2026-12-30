@@ -29,6 +29,8 @@ export function eventText(view: ViewMessage, e: GameEvent): string | null {
     case "wipe":
       return e.count > 0 ? tn("log.wipe", e.count, { name }) : null;
     case "play":
+      // "Steal" for yourself: the next line says which card.
+      if (e.seat === e.target && e.card === "steal") return null;
       return e.seat === e.target
         ? t("log.playSelf", { name, card: cardName(e.card) })
         : t("log.play", { name, card: cardName(e.card), target: seatName(view, e.target) });

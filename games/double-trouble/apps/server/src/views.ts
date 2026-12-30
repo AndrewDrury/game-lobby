@@ -70,6 +70,7 @@ export function buildView(
     waiting: waiting && {
       seatId: waiting.seat.seatId,
       ms: Math.max(0, waiting.until - now),
+      idle: waiting.idle,
     },
     roundBreak:
       state?.phase === "ROUND_END"

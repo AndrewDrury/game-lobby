@@ -9,7 +9,14 @@ import { previewSteal, previewSwap, previewTarget } from "../src/game/preview";
 import { _resetHistoryForTests, getHistory } from "../src/history";
 import { _resetPrefsForTests } from "../src/prefs";
 import { Board, LAST_CARD_MS, SETTLE_MS } from "../src/screens/Game";
-import { makeGameView, makeState, act as move, type Opts, viewOf } from "./fixtures/views";
+import {
+  makeGameView,
+  makeState,
+  act as move,
+  type Opts,
+  seatIdOf,
+  viewOf,
+} from "./fixtures/views";
 
 vi.mock("../src/fx/feedback", () => ({ feedback: vi.fn() }));
 
@@ -171,7 +178,7 @@ describe("choices are made on the table", () => {
     const s = move(makeState({ turn: 1, next: ["minus8"] }), { type: "hit" });
     table(viewOf(s));
     expect(options()).toEqual([]);
-    expect(screen.getByTestId("turn-banner").textContent).toContain("Cleo is choosing who gets −8");
+    expect(screen.getByTestId("turn-banner").textContent).toMatch(/Cleo's turn.*Who gets −8/);
   });
 });
 
@@ -223,6 +230,24 @@ describe("no connection", () => {
   it("switches the buttons off", () => {
     render(board(makeGameView(), "reconnecting"));
     expect(button(/^Draw/).disabled).toBe(true);
+  });
+});
+
+describe("somebody who takes very long", () => {
+  const idle = (seat: number, ms: number) => {
+    const v = makeGameView({ turn: seat });
+    v.waiting = { seatId: seatIdOf(seat), ms, idle: true };
+    return v;
+  };
+  it("gets a countdown that everybody sees, but not at once", () => {
+    render(board(idle(1, 119_000)));
+    expect(screen.queryByTestId("paused-banner")).toBeNull();
+    cleanup();
+    render(board(idle(1, 40_000)));
+    expect(screen.getByTestId("paused-banner").textContent).toMatch(/Cleo is taking long.*40 s/);
+    cleanup();
+    render(board(idle(0, 40_000)));
+    expect(screen.getByTestId("paused-banner").textContent).toMatch(/decides for you in 40 s/);
   });
 });
 

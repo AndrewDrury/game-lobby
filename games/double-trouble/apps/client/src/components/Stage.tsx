@@ -34,6 +34,9 @@ export function Stage({ view, onLog }: { view: ViewMessage; onLog?: () => void }
   const drawn = [...g.events].reverse().find((e) => e.type === "draw" || e.type === "round");
   const card = g.card ?? (drawn?.type === "draw" ? drawn.card : null);
   const text = stageText(view);
+  // Somebody stayed: the last card is old news and steps back.
+  const last = g.events[g.events.length - 1]?.type;
+  const old = !g.card && (last === "stay" || last === "left");
   return (
     <section class="stage" aria-label={t("stage.aria")}>
       <span
@@ -44,7 +47,7 @@ export function Stage({ view, onLog }: { view: ViewMessage; onLog?: () => void }
       >
         <span class="num">{g.deckCount}</span>
       </span>
-      <span class="stage-card">
+      <span class={`stage-card${old ? " is-old" : ""}`}>
         {card ? (
           // A new key for every card, so that each one flips in.
           <Card key={g.card ? `act-${g.step}` : `n-${drawn?.n}`} card={card} size="big" silent />

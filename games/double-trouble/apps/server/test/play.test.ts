@@ -2,7 +2,7 @@
 /** The game over real sockets: moves, automatic steps, absent players, rounds, rematch. */
 import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
-import { ABSENT_MS, type AuthRes, ViewMessageSchema } from "@dt/protocol";
+import { ABSENT_MS, type AuthRes, IDLE_MS, ViewMessageSchema } from "@dt/protocol";
 import { describe, expect, it } from "vitest";
 import type { GameRoom } from "../src/game-room";
 import {
@@ -118,9 +118,23 @@ describe("away players", () => {
     await runDurableObjectAlarm(stub(room.code));
     const v = await myChoice(b, "turn");
     expect(v.game?.players[0]?.status).toBe("stayed");
-    expect(v.waiting).toBeNull();
+    expect(v.waiting).toMatchObject({ seatId: room.players[1]?.seatId, idle: true });
     b.close();
     c.close();
+  });
+
+  it("decides for somebody who is there but does nothing, only while other people wait", async () => {
+    const { room, conns } = await threeAtTable(["n12", "n5", "n6"]);
+    const [a, b, c] = conns;
+    await myChoice(a, "turn");
+    expect(a.view().waiting).toMatchObject({ seatId: room.players[0]?.seatId, idle: true });
+    await setNow(room.code, Date.now() + IDLE_MS + 2000);
+    await runDurableObjectAlarm(stub(room.code));
+    expect((await myChoice(b, "turn")).game?.players[0]?.status).toBe("stayed");
+    a.close();
+    c.close();
+    await b.until(() => b.view().waiting === null);
+    b.close();
   });
 
   it("holds the game while nobody is there", async () => {

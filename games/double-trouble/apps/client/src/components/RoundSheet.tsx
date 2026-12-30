@@ -19,7 +19,12 @@ export function RoundSheet({
   const left = useCountdown(pause?.ms ?? null, view.version);
   const ready = pause?.ready.includes(view.you.seatId) ?? false;
   const button = useRef<HTMLButtonElement>(null);
-  useEffect(() => button.current?.focus({ preventScroll: true }), []);
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    button.current?.focus({ preventScroll: true });
+    // On a low screen the list scrolls: start where your own score is in view.
+    panel.current?.querySelector(".is-you")?.scrollIntoView?.({ block: "center" });
+  }, []);
   if (!g) return null;
   const missing = view.seats.filter(
     (s) => s.kind === "human" && !s.left && s.online && !pause?.ready.includes(s.seatId),
@@ -28,6 +33,7 @@ export function RoundSheet({
   return (
     <div class="g-backdrop g-roundover">
       <section
+        ref={panel}
         class="g-panel card"
         aria-label={t("round.title", { n: g.round })}
         data-testid="round-sheet"

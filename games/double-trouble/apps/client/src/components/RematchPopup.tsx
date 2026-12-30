@@ -9,10 +9,13 @@ export function RematchPopup({
   view,
   offer,
   send,
+  onLater,
 }: {
   view: ViewMessage;
   offer: RematchOffer;
   send: (msg: { type: "rematchAccept" | "rematchDecline" }) => boolean;
+  /** Escape: look at the results first; the offer stays open. */
+  onLater: () => void;
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const requester = view.seats.find((s) => s.seatId === offer.fromSeatId);
@@ -31,13 +34,14 @@ export function RematchPopup({
       ),
   );
   useEffect(() => {
-    // The safe key press is the friendly one: Enter accepts, Escape says no.
+    // The safe key press is the friendly one: Enter accepts, Escape only closes.
     dialogRef.current?.querySelector<HTMLElement>("button")?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       e.preventDefault();
       e.stopPropagation();
-      send({ type: "rematchDecline" });
+      if (mine) send({ type: "rematchDecline" });
+      else onLater();
     };
     document.addEventListener("keydown", onKey, true);
     return () => document.removeEventListener("keydown", onKey, true);

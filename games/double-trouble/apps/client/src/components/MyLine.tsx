@@ -18,7 +18,8 @@ export function MyLine({ view }: { view: ViewMessage }) {
   const option = choice?.seat(me.seat);
   const active = me.status === "active" && view.game?.phase === "PLAYING";
   const ranks = active ? bustRanks(me.line) : [];
-  const cards = numberCount(me.line);
+  // The card that busts you does not count towards the seven.
+  const cards = numberCount(me.line) - (me.status === "busted" ? 1 : 0);
   const hit = hitText(view);
   return (
     <section

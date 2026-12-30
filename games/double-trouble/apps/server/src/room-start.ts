@@ -54,7 +54,10 @@ export function cpuSeat(seats: readonly SeatRecord[], now: number): SeatRecord {
         PROFILE_COLORS.filter((c) => !taken.includes(c)),
         "slate",
       ),
-      cat: pick(PROFILE_CATS, DEFAULT_PROFILE_CAT),
+      cat: pick(
+        PROFILE_CATS.filter((c) => !seats.some((s) => s.profile?.cat === c)),
+        DEFAULT_PROFILE_CAT,
+      ),
     },
   };
 }

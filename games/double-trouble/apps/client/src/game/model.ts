@@ -109,7 +109,16 @@ export function decisionText(view: ViewMessage, d: Decision): string {
   }
 }
 
-/** The banner's second line. */
+/** The question somebody is thinking about; their name is already in front of it. */
+export function questionText(view: ViewMessage): string {
+  const d = view.game?.pending;
+  if (!d || d.seat === view.you.seat) return statusText(view);
+  if (d.kind === "turn") return t(d.canStay ? "ask.turn" : "action.draw");
+  if (d.kind === "target") return t("ask.target", { card: cardName(d.card) });
+  return d.kind === "bonus" ? "+15 / −15" : cardName(d.card);
+}
+
+/** What the table is doing, as a full sentence. */
 export function statusText(view: ViewMessage): string {
   const g = view.game;
   if (!g) return "";
@@ -130,6 +139,8 @@ export function waitText(view: ViewMessage): string {
   if (mine.status === "busted") return t("wait.out");
   if (mine.status === "stayed") return t("wait.stayed", { points: signed(mine.points) });
   if (drawingSeat(view) === me) return t("turn.youDraw");
+  const forced = drawingSeat(view);
+  if (forced !== null) return t("turn.draws", { name: seatName(view, forced) });
   if (g.turn === null || g.turn === me) return statusText(view);
   const n = g.players.length;
   let before = 0;

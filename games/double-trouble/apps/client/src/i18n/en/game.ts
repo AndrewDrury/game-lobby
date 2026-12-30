@@ -87,7 +87,7 @@ export const game = {
   "log.wipe_one": "{name} loses {count} card",
   "log.wipe_other": "{name} loses {count} cards",
   "log.play": "{name} gives {card} to {target}",
-  "log.playSelf": "{name} keeps {card}",
+  "log.playSelf": "{name} takes {card}",
   "log.steal": "{name} steals {card} from {from}",
   "log.discard": "{name} removes {card} from {from}",
   "log.swap": "{name} swaps {a} ({from}) and {b} ({to})",
@@ -163,4 +163,7 @@ export const game = {
   "chooser.tapAny": "Tap a player, or yourself.",
   "chooser.tapPlayer": "Tap a player.",
   "rematch.none": "No rematch this time. You can ask again.",
+  "away.idle": "{name} is taking long. The game moves on in {n} s.",
+  "away.hurry": "The others are waiting. The game decides for you in {n} s.",
+  "rematch.refused": "{name} doesn't want a rematch now.",
 } as const;

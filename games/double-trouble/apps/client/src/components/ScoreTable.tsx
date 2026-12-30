@@ -121,7 +121,11 @@ export function ScoreTable({ view }: { view: ViewMessage }) {
           const seat = seatInfo(view, p.seat);
           const rec = seat?.kind === "human" ? seat.record : undefined;
           return (
-            <tr key={p.seat} class={win ? "is-winner" : ""} data-winner={win ? "true" : undefined}>
+            <tr
+              key={p.seat}
+              class={`${win ? "is-winner" : ""}${p.seat === view.you.seat ? " is-you" : ""}`}
+              data-winner={win ? "true" : undefined}
+            >
               <th scope="row">
                 <span class="num g-rank">{ranks[i]}.</span>{" "}
                 {win && tie ? (
@@ -157,15 +161,17 @@ export function RoundsTable({ view }: { view: ViewMessage }) {
   const g = view.game;
   if (!g) return null;
   // A very long game only sends its last rounds.
+  const mark = (seat: number) =>
+    [seat === view.you.seat ? "is-you" : "", g.winners.includes(seat) ? "is-winner" : ""].join(" ");
   const first = g.round - g.history.length + 1;
   return (
     <div class="g-rounds-scroll">
-      <table class="g-results g-rounds">
+      <table class={`g-results g-rounds${g.players.length > 5 ? " is-many" : ""}`}>
         <thead>
           <tr>
             <th scope="col">{t("table.round")}</th>
             {g.players.map((p, seat) => (
-              <th key={p.seatId} scope="col">
+              <th key={p.seatId} scope="col" class={mark(seat)}>
                 <AvatarHover
                   profile={seatInfo(view, seat)?.profile}
                   size={24}
@@ -183,7 +189,7 @@ export function RoundsTable({ view }: { view: ViewMessage }) {
                 {first + i}
               </th>
               {scores.map((s, seat) => (
-                <td key={seat} class="num">
+                <td key={seat} class={`num ${mark(seat)}`}>
                   {signed(s)}
                 </td>
               ))}
@@ -193,8 +199,8 @@ export function RoundsTable({ view }: { view: ViewMessage }) {
         <tfoot>
           <tr>
             <th scope="row">{t("table.total")}</th>
-            {g.players.map((p) => (
-              <td key={p.seatId} class="num">
+            {g.players.map((p, seat) => (
+              <td key={p.seatId} class={`num ${mark(seat)}`}>
                 <b>{signed(p.total)}</b>
               </td>
             ))}

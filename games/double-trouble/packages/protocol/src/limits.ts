@@ -52,6 +52,10 @@ export const ABANDONED_ROOM_MS = 30 * 60_000;
 
 /** The server decides for an absent player after this long. */
 export const ABSENT_MS = 60_000;
+/** … and for a connected player who does nothing, as long as other people are waiting. */
+export const IDLE_MS = 120_000;
+/** The countdown for such a player is shown for the last part of that time only. */
+export const IDLE_WARN_MS = 60_000;
 /** How long a computer player seems to think. */
 export const CPU_PACE_MS = 1100;
 /** Time between two cards that come up by themselves (a forced draw, a forced move). */

@@ -209,6 +209,9 @@
   color: var(--ink);
   box-shadow: 0 6px 18px rgb(0 0 0 / 0.45);
 }
+.rv-card.is-you {
+  background: color-mix(in srgb, var(--accent) 18%, var(--paper));
+}
 .rv-who {
   grid-area: who;
   display: flex;
@@ -740,5 +743,28 @@
   }
   .rv-cards {
     gap: var(--s2);
+  }
+}
+
+/* What became of a rematch request, above the buttons. */
+.rv-actions {
+  flex-wrap: wrap;
+}
+.rv-actions > .g-refusal {
+  flex: 1 1 100%;
+  color: #fff;
+}
+/* The bar on top never covers the winner's name. */
+.rv {
+  padding-top: calc(env(safe-area-inset-top) + 46px);
+}
+@media (max-width: 699.98px) {
+  .rv-cards:has(> :nth-child(7)) {
+    gap: 5px;
+  }
+  .rv-cards:has(> :nth-child(7)) .av img,
+  .rv-cards:has(> :nth-child(7)) .av {
+    width: 26px;
+    height: 26px;
   }
 }

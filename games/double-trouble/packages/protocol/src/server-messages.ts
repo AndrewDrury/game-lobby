@@ -63,8 +63,11 @@ export interface ViewMessage {
   room: ViewRoom;
   seats: ViewSeat[];
   game: ViewGame | null;
-  /** The absent player everybody is waiting for; the server decides for them in `ms`. */
-  waiting: { seatId: string; ms: number } | null;
+  /**
+   * The person everybody is waiting for; the server decides for them in `ms`. `idle`: they are
+   * connected but do nothing, while other people wait.
+   */
+  waiting: { seatId: string; ms: number; idle: boolean } | null;
   /** Between rounds: who tapped Continue, and when the next round starts anyway. */
   roundBreak: { ready: string[]; ms: number } | null;
   you: ViewYou;
@@ -273,7 +276,10 @@ export const ViewMessageSchema = z
       )
       .max(MAX_PLAYERS),
     game: ViewGameSchema.nullable(),
-    waiting: z.object({ seatId: SeatIdSchema, ms: NonNegInt }).strict().nullable(),
+    waiting: z
+      .object({ seatId: SeatIdSchema, ms: NonNegInt, idle: z.boolean() })
+      .strict()
+      .nullable(),
     roundBreak: z
       .object({ ready: z.array(SeatIdSchema).max(MAX_PLAYERS), ms: NonNegInt })
       .strict()

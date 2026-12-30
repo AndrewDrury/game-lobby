@@ -282,7 +282,7 @@ export function ResultsReveal({ view, onDone, actions, kind, rand }: ResultsReve
             return (
               <li
                 key={p.seat}
-                class={`rv-card${showTotal ? " has-total" : ""}${win ? " is-winner" : ""}`}
+                class={`rv-card${showTotal ? " has-total" : ""}${win ? " is-winner" : ""}${p.seat === view.you.seat ? " is-you" : ""}`}
                 data-testid="rv-card"
                 data-seat={p.seat}
                 data-order={order}

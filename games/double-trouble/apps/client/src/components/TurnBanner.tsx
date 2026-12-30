@@ -1,6 +1,13 @@
 /** Whose turn it is and what the game waits for: one strip under the top bar. */
 import type { ViewMessage } from "@dt/protocol";
-import { actingSeat, drawingSeat, myDecision, seatInfo, seatName, statusText } from "../game/model";
+import {
+  actingSeat,
+  drawingSeat,
+  myDecision,
+  questionText,
+  seatInfo,
+  seatName,
+} from "../game/model";
 import { t, useT } from "../i18n";
 import { AvatarHover } from "./AvatarHover";
 
@@ -45,7 +52,7 @@ export function TurnBanner({ view, offline = false }: { view: ViewMessage; offli
         {title}
       </span>
       <span class="g-turnbar-step" role="status" aria-live="polite">
-        {statusText(view)}
+        {questionText(view)}
       </span>
     </section>
   );

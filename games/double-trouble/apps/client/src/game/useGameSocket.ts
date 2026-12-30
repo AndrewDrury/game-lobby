@@ -51,8 +51,13 @@ export function useGameSocket(code: string, onError: (e: ErrorMessage) => void):
     socket.current = s;
     const offMsg = s.onMessage((msg) => {
       if (msg.type === "view") applyView(msg);
-      else if (msg.type === "rematchOffer") applyRematch(msg.offer);
-      else if (routeChat(msg) || routeChatError(msg)) return;
+      else if (msg.type === "rematchOffer") {
+        const said = msg.reason === "declined" || msg.reason === "expired";
+        applyRematch(
+          msg.offer,
+          said ? (msg.by ? t("rematch.refused", { name: msg.by }) : t("rematch.none")) : null,
+        );
+      } else if (routeChat(msg) || routeChatError(msg)) return;
       else if (msg.type === "error") {
         // Unknown/invalid command can mean this tab is running an older build.
         if (msg.code === "E_INVALID_COMMAND" || msg.code === "E_NOT_IMPLEMENTED")
