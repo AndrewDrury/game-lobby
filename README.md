@@ -44,7 +44,7 @@ Its [README](games/double-trouble/README.md) covers its commands, tests and demo
 
 1. Put it in `games/<id>/` with its own `package.json` and `package-lock.json`. Its client build must honor `VITE_BASE`, and read its server address from `VITE_SERVER_URL` if it has one. `VITE_LOBBY_URL` is the address for its link back to the lobby.
 2. Add cover art at `apps/lobby/public/art/<id>.svg` (640 by 360).
-3. Add it to `games.json`. `"status": "soon"` shows a card that can't be opened; `"ready"` needs `dir`, `build` and `dev`, with an unused port. `serverUrlEnv` names the variable holding its production server address; pass that variable to the build step in `.github/workflows/deploy.yml` too.
+3. Add it to `games.json`. `"status": "soon"` shows a card that can't be opened; `"ready"` needs `dir`, `build` and `dev`, with an unused port. `serverUrlEnv` names the variable holding its production server address; pass that variable to the build step in `.github/workflows/deploy.yml` too. `seats`, `sessionsKey` and `dev.serverUrl` let a table move between games after a finished game: each build gets the other games of the site in `VITE_OTHER_GAMES`.
 
 ## Stats
 
