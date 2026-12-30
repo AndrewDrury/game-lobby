@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { games, normalizeBase, ROOT, readyGames } from "../scripts/games.mjs";
+import { games, normalizeBase, ROOT, readyGames, splitForBuild } from "../scripts/games.mjs";
 
 test("game ids are unique and safe as a URL path", () => {
   assert.equal(new Set(games.map((g) => g.id)).size, games.length);
@@ -37,4 +37,18 @@ test("normalizeBase always yields surrounding slashes", () => {
   assert.equal(normalizeBase(""), "/");
   assert.equal(normalizeBase("game-lobby"), "/game-lobby/");
   assert.equal(normalizeBase("/game-lobby/"), "/game-lobby/");
+});
+
+test("the live site only opens games whose server address is known", () => {
+  const list = [
+    { id: "a", serverUrlEnv: "A_URL" },
+    { id: "b", serverUrlEnv: "B_URL" },
+    { id: "c" },
+  ];
+  const ids = (env) => {
+    const { build, waiting } = splitForBuild(env, list);
+    return [build.map((g) => g.id), waiting.map((g) => g.id)];
+  };
+  assert.deepEqual(ids({ REQUIRE_SERVER_URLS: "1", A_URL: "https://a" }), [["a", "c"], ["b"]]);
+  assert.deepEqual(ids({}), [["a", "b", "c"], []]);
 });

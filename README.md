@@ -3,10 +3,11 @@
 One website that holds several games. The lobby is the front page; picking a game opens that game's own full app.
 
 ```
-apps/lobby/         the front page (Vite + Preact)
-games/color-dice/   Color Dice, a git submodule of its own repository
-games.json          the list of games: the lobby cards, dev servers and builds all read it
-scripts/            setup, dev and build for the whole site
+apps/lobby/             the front page (Vite + Preact)
+games/color-dice/       Color Dice, a git submodule of its own repository
+games/double-trouble/   Double Trouble, a card game that lives in this repository
+games.json              the list of games: the lobby cards, dev servers and builds all read it
+scripts/                setup, dev and build for the whole site
 ```
 
 The site is served as `/` (lobby) and `/<game id>/` (each game). Games are self-contained: own dependencies, own server, own tests.
@@ -35,6 +36,10 @@ git submodule update --remote games/color-dice
 git commit -am "Update Color Dice"
 ```
 
+## Work on Double Trouble
+
+Its [README](games/double-trouble/README.md) covers its commands, tests and demo page (`/double-trouble/?demo`, every situation in the game on one page). The rules are in `docs/double-trouble/`.
+
 ## Add a game
 
 1. Put it in `games/<id>/` with its own `package.json` and `package-lock.json`. Its client build must honor `VITE_BASE`, and read its server address from `VITE_SERVER_URL` if it has one. `VITE_LOBBY_URL` is the address for its link back to the lobby.
@@ -60,4 +65,4 @@ A history is a JSON array, oldest first, of:
 
 ## Deploy
 
-`.github/workflows/deploy.yml` publishes to GitHub Pages on every push to `main`. In the GitHub repository, set Pages to deploy from GitHub Actions and add the variable `COLOR_DICE_SERVER_URL` (the deployed Worker address, no trailing slash). Servers are deployed from each game's own repository or folder.
+`.github/workflows/deploy.yml` publishes to GitHub Pages on every push to `main`. In the GitHub repository, set Pages to deploy from GitHub Actions and add the variables `COLOR_DICE_SERVER_URL` and `DOUBLE_TROUBLE_SERVER_URL` (the deployed Worker addresses, no trailing slash). Until a game's variable is set, the live lobby shows that game as "coming soon"; only Color Dice is required. Servers are deployed from each game's own repository or folder.

@@ -20,7 +20,17 @@
     "id": "double-trouble",
     "name": "Double Trouble",
     "blurb": "Push your luck one card at a time. Draw a number you already have and you bust.",
-    "status": "soon",
-    "historyKey": "doubleTrouble:history"
+    "players": "3 to 8 players",
+    "status": "ready",
+    "historyKey": "doubleTrouble:history",
+    "dir": "games/double-trouble",
+    "build": { "command": "npm run build", "output": "apps/client/dist" },
+    "dev": {
+      "port": 5175,
+      "client": "npm run dev -w apps/client -- --port 5175",
+      "server": "npm run dev:server"
+    },
+    "devVars": "apps/server/.dev.vars",
+    "serverUrlEnv": "DOUBLE_TROUBLE_SERVER_URL"
   }
 ]

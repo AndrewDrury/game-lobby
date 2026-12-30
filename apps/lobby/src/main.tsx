@@ -7,8 +7,11 @@ type Game = (typeof games)[number];
 
 const BASE = import.meta.env.BASE_URL;
 
+/** Ready games that this build cannot offer yet, because their server is not up (scripts/build.mjs). */
+const NOT_YET: string[] = (import.meta.env.VITE_SOON ?? "").split(",");
+
 function GameCard({ game }: { game: Game }) {
-  const ready = game.status === "ready";
+  const ready = game.status === "ready" && !NOT_YET.includes(game.id);
   const body = (
     <>
       <img class="art" src={`${BASE}art/${game.id}.svg`} alt="" width="640" height="360" />

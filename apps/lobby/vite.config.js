@@ -7,6 +7,8 @@ export default defineConfig({
   appType: "mpa", // unknown paths are 404s; /<game>/ serves that game's own index.html
   plugins: [preact()],
   build: { emptyOutDir: true },
+  // Bundled up front, with the same version as the rest of Preact, not when a page first asks.
+  optimizeDeps: { include: ["preact/hooks"] },
   server: {
     port: 5173,
     strictPort: true,

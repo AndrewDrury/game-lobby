@@ -48,6 +48,9 @@ jobs:
       - run: npm run build
         env:
           COLOR_DICE_SERVER_URL: ${{ vars.COLOR_DICE_SERVER_URL }}
+          # Not set yet = the lobby shows the game as "coming soon".
+          DOUBLE_TROUBLE_SERVER_URL: ${{ vars.DOUBLE_TROUBLE_SERVER_URL }}
+          REQUIRE_SERVER_URLS: "1"
           VITE_DEPLOY_VERSION: ${{ github.run_number }}
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'

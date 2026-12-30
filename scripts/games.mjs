@@ -9,6 +9,17 @@ export const games = JSON.parse(readFileSync(new URL("../games.json", import.met
 
 export const readyGames = games.filter((g) => g.status === "ready");
 
+/**
+ * Splits the ready games for a build. With REQUIRE_SERVER_URLS (the live site) a game whose server
+ * address is not set yet stays "coming soon" there, however ready it is locally.
+ */
+export function splitForBuild(env = process.env, list = readyGames) {
+  const waiting = env.REQUIRE_SERVER_URLS
+    ? list.filter((g) => g.serverUrlEnv && !env[g.serverUrlEnv])
+    : [];
+  return { build: list.filter((g) => !waiting.includes(g)), waiting };
+}
+
 /** "/" or "/repo-name/": always starts and ends with a slash. */
 export function normalizeBase(raw = "/") {
   const inner = raw.replace(/^\/+|\/+$/g, "");
