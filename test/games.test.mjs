@@ -2,7 +2,15 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { games, normalizeBase, ROOT, readyGames, splitForBuild } from "../scripts/games.mjs";
+import {
+  gameEnv,
+  games,
+  normalizeBase,
+  otherGames,
+  ROOT,
+  readyGames,
+  splitForBuild,
+} from "../scripts/games.mjs";
 
 test("game ids are unique and safe as a URL path", () => {
   assert.equal(new Set(games.map((g) => g.id)).size, games.length);
@@ -51,4 +59,27 @@ test("the live site only opens games whose server address is known", () => {
   };
   assert.deepEqual(ids({ REQUIRE_SERVER_URLS: "1", A_URL: "https://a" }), [["a", "c"], ["b"]]);
   assert.deepEqual(ids({}), [["a", "b", "c"], []]);
+});
+
+test("a game knows only the other games of the same site", () => {
+  const { build } = splitForBuild({
+    REQUIRE_SERVER_URLS: "1",
+    COLOR_DICE_SERVER_URL: "https://cd",
+  });
+  assert.deepEqual(otherGames(build[0], "/", build), []);
+  const [dice, trouble] = readyGames;
+  assert.deepEqual(JSON.parse(gameEnv(dice, "/", [dice]).VITE_OTHER_GAMES), []);
+  const env = { DOUBLE_TROUBLE_SERVER_URL: "https://dt.example" };
+  assert.deepEqual(otherGames(dice, "/game-lobby/", readyGames, env), [
+    {
+      id: "double-trouble",
+      name: "Double Trouble",
+      url: "/game-lobby/double-trouble/",
+      server: "https://dt.example",
+      sessions: "doubleTrouble:sessions",
+      min: 3,
+      max: 8,
+    },
+  ]);
+  assert.equal(otherGames(trouble, "/", readyGames, {})[0].server, "http://localhost:8787");
 });

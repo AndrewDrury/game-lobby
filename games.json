@@ -5,13 +5,16 @@
     "blurb": "Roll, cross off numbers in four colored rows, and lock a row before anyone else does.",
     "players": "2 to 5 players",
     "status": "ready",
+    "seats": { "min": 2, "max": 5 },
     "historyKey": "colorDice:history",
+    "sessionsKey": "colorDice:sessions",
     "dir": "games/color-dice",
     "build": { "command": "npm run build", "output": "apps/client/dist" },
     "dev": {
       "port": 5174,
       "client": "npm run dev -w apps/client -- --port 5174",
-      "server": "npm run dev:server"
+      "server": "npm run dev:server",
+      "serverUrl": "http://localhost:8787"
     },
     "devVars": "apps/server/.dev.vars",
     "serverUrlEnv": "COLOR_DICE_SERVER_URL"
@@ -22,13 +25,16 @@
     "blurb": "Push your luck one card at a time. Draw a number you already have and you bust.",
     "players": "3 to 8 players",
     "status": "ready",
+    "seats": { "min": 3, "max": 8 },
     "historyKey": "doubleTrouble:history",
+    "sessionsKey": "doubleTrouble:sessions",
     "dir": "games/double-trouble",
     "build": { "command": "npm run build", "output": "apps/client/dist" },
     "dev": {
       "port": 5175,
       "client": "npm run dev -w apps/client -- --port 5175",
-      "server": "npm run dev:server"
+      "server": "npm run dev:server",
+      "serverUrl": "http://localhost:8788"
     },
     "devVars": "apps/server/.dev.vars",
     "serverUrlEnv": "DOUBLE_TROUBLE_SERVER_URL"

@@ -21,7 +21,7 @@ for (const game of build) {
   const cwd = join(ROOT, game.dir);
   console.log(`\n== ${game.name}`);
   if (!existsSync(join(cwd, "node_modules"))) throw new Error(`Run "npm run setup" first`);
-  await run(game.build.command, { cwd, env: gameEnv(game, base) });
+  await run(game.build.command, { cwd, env: gameEnv(game, base, build) });
   const target = join(dist, game.id);
   cpSync(join(cwd, game.build.output), target, { recursive: true });
   // A game that ignores VITE_BASE would load its scripts from the lobby's path and show blank.

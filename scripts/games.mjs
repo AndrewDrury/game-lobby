@@ -26,9 +26,28 @@ export function normalizeBase(raw = "/") {
   return inner === "" ? "/" : `/${inner}/`;
 }
 
-/** Environment every game's build and dev client receives. */
-export function gameEnv(game, siteBase) {
-  const env = { ...process.env, VITE_BASE: `${siteBase}${game.id}/`, VITE_LOBBY_URL: siteBase };
+/** The other games of this site, for "play something else with the same table" (VITE_OTHER_GAMES). */
+export function otherGames(game, siteBase, list, env = process.env) {
+  return list
+    .filter((g) => g.id !== game.id)
+    .map((g) => ({
+      id: g.id,
+      name: g.name,
+      url: `${siteBase}${g.id}/`,
+      server: (g.serverUrlEnv && env[g.serverUrlEnv]) || g.dev.serverUrl,
+      sessions: g.sessionsKey,
+      ...g.seats,
+    }));
+}
+
+/** Environment every game's build and dev client receives. `list`: the games of this site. */
+export function gameEnv(game, siteBase, list = readyGames) {
+  const env = {
+    ...process.env,
+    VITE_BASE: `${siteBase}${game.id}/`,
+    VITE_LOBBY_URL: siteBase,
+    VITE_OTHER_GAMES: JSON.stringify(otherGames(game, siteBase, list)),
+  };
   const serverUrl = game.serverUrlEnv && process.env[game.serverUrlEnv];
   if (serverUrl) env.VITE_SERVER_URL = serverUrl;
   return env;
