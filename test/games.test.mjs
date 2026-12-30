@@ -77,7 +77,7 @@ test("a game knows only the other games of the same site", () => {
       url: "/game-lobby/double-trouble/",
       server: "https://dt.example",
       sessions: "doubleTrouble:sessions",
-      min: 3,
+      min: 2,
       max: 8,
     },
   ]);
