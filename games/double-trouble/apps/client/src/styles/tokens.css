@@ -1,0 +1,109 @@
+/*
+ * Design tokens (H2). Colour values are mirrored in contrast.ts and checked by a test:
+ * change both together. Light is the default; the dark base applies for data-scheme="dark" on
+ * <html> (set by App.applyPrefs from the theme, T-NEW-16) and, for Classic (auto), from
+ * prefers-color-scheme. Per-theme surface/accent overrides live in themes.css.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Font */
+  --font: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fs-body: 16px;
+  --fs-small: 14px;
+  --fs-large: 20px;
+  --fs-title: 28px;
+  --fw-regular: 500;
+  --fw-bold: 700;
+  --fw-heavy: 800;
+
+  /* Spacing: 4 px scale */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s7: 28px;
+  --s8: 32px;
+
+  /* Radius */
+  --r-box: 8px;
+  --r-card: 16px;
+  --r-button: 14px;
+  --r-pill: 999px;
+
+  /* Sizes */
+  --tap: 44px;
+  --gutter: 16px;
+  --gutter-sheet: 8px;
+  --max-width: 1200px;
+
+  /* Colours (light) */
+  --table: #efe9df;
+  --paper: #fffdf8;
+  --ink: #1c2230;
+  --ink-muted: #5e626a;
+  --accent: #5b5bf0;
+  --on-accent: #ffffff;
+  --danger: #b3342a;
+  --on-danger: #ffffff;
+  /* Online dots, ready marks */
+  --ok: #1fb866;
+  /* Playing cards look the same in every theme. */
+  --card-face: #fffdf8;
+  --card-ink: #1c2230;
+  --card-special: #8a5a00;
+  --card-special-face: #ffeebb;
+  --card-minus: #b3243a;
+  --card-action: #4a3bb5;
+  --card-back-edge: #332a80;
+
+  /* Elevation */
+  --e1: 0 1px 2px rgb(0 0 0 / 0.08), 0 4px 16px rgb(0 0 0 / 0.06);
+  --e2: 0 6px 18px rgb(0 0 0 / 0.18);
+
+  /* Focus */
+  --focus-ring: 3px solid var(--accent);
+  --focus-offset: 2px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --t-fast: 120ms;
+  --t-med: 220ms;
+  --t-slow: 400ms;
+}
+
+:root[data-scheme="dark"] {
+  color-scheme: dark;
+  --table: #0e131c;
+  --paper: #1a2130;
+  --ink: #eef1f6;
+  --ink-muted: #9da2ab;
+  --accent: #8c8cff;
+  --on-accent: #0e131c;
+  --danger: #ff7a70;
+  --on-danger: #0e131c;
+  --e1: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 16px rgb(0 0 0 / 0.3);
+  --e2: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 6px 18px rgb(0 0 0 / 0.5);
+}
+
+/* Same values as [data-scheme="dark"]; keep the two blocks in sync. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-scheme]) {
+    color-scheme: dark;
+    --table: #0e131c;
+    --paper: #1a2130;
+    --ink: #eef1f6;
+    --ink-muted: #9da2ab;
+    --accent: #8c8cff;
+    --on-accent: #0e131c;
+    --danger: #ff7a70;
+    --on-danger: #0e131c;
+    --e1: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 16px rgb(0 0 0 / 0.3);
+    --e2: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 6px 18px rgb(0 0 0 / 0.5);
+  }
+}

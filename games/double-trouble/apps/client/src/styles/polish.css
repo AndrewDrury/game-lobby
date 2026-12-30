@@ -1,0 +1,265 @@
+/* Device polish (H7, H10-H12): sheets, settings, help, confetti. */
+
+/* ---------- Bottom sheet / popover ---------- */
+.bs-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(0 0 0 / 0.45);
+}
+.bs-sheet {
+  width: 100%;
+  max-width: 520px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: var(--r-card) var(--r-card) 0 0;
+  box-shadow: var(--e2);
+  padding: var(--s4) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom));
+}
+.bs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  margin-bottom: var(--s3);
+}
+.bs-head h2 {
+  font-size: var(--fs-large);
+}
+.bs-body h3 {
+  font-size: var(--fs-body);
+  margin-bottom: var(--s1);
+}
+@media (min-width: 600px) {
+  .bs-backdrop {
+    align-items: center;
+  }
+  .bs-sheet {
+    border-radius: var(--r-card);
+  }
+}
+/* Desktop: a popover under the top-right corner, no dimming. */
+@media (min-width: 1024px) {
+  .bs-backdrop {
+    align-items: flex-start;
+    justify-content: flex-end;
+    background: transparent;
+    padding: 56px var(--s4) 0;
+  }
+  .bs-sheet {
+    width: 380px;
+    max-height: calc(100dvh - 72px);
+    border-radius: var(--r-card);
+    box-shadow:
+      var(--e2),
+      0 0 0 1px rgb(128 128 128 / 0.25);
+    padding-bottom: var(--s4);
+  }
+}
+@keyframes bs-up {
+  from {
+    transform: translateY(32px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* ---------- Settings ---------- */
+.st-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  min-height: var(--tap);
+  font-weight: var(--fw-bold);
+}
+.st-switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 52px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--ink-muted);
+  cursor: pointer;
+}
+.st-switch.is-on {
+  background: var(--accent);
+}
+.st-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform var(--t-fast) var(--ease-out);
+}
+.st-switch.is-on .st-knob {
+  transform: translateX(20px);
+}
+.st-seg {
+  margin: 0;
+  min-width: 0;
+  display: inline-flex;
+  border-radius: var(--r-box);
+  background: var(--btn-bg);
+  border: 2px solid var(--btn-border);
+  padding: 2px;
+}
+.st-seg button {
+  min-height: 40px;
+  min-width: 44px;
+  padding: 0 var(--s3);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--btn-fg);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+.st-seg button.is-on {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.st-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s1);
+  font-weight: var(--fw-bold);
+}
+.st-col .st-seg {
+  flex-wrap: wrap;
+}
+.st-col .st-seg button {
+  padding: 0 var(--s2);
+}
+.st-gear {
+  padding: 0;
+}
+
+.bs-sheet .bs-body > .btn:not(.btn-primary):not(.btn-danger) {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--ink));
+  background: color-mix(in srgb, var(--accent) 16%, var(--paper));
+  color: var(--ink);
+  box-shadow: var(--e1);
+}
+
+/* ---------- How to play / shortcuts ---------- */
+.htp-list {
+  margin: 0;
+  padding-left: var(--s5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+.htp-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.htp-cards li {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.kb-list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+.kb-item {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.kb-item dt {
+  flex: 0 0 8rem;
+}
+.kb-item dd {
+  margin: 0;
+}
+kbd {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--ink-muted);
+  background: var(--table);
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+}
+
+/* ---------- Confetti ---------- */
+.cf {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.cf-p {
+  position: absolute;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: cf-burst 1600ms var(--ease-out) both;
+}
+@keyframes cf-burst {
+  0% {
+    transform: translate(0, 0) rotate(0);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), calc(var(--dy) + 260px)) rotate(var(--rot));
+    opacity: 0;
+  }
+}
+
+.g-winner {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.g-winner .g-name {
+  max-width: 100%;
+}
+.g-results-card {
+  position: relative;
+}
+/* ---------- Motion pref "Reduced" (the OS setting is handled per stylesheet) ---------- */
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] *::before,
+:root[data-motion="reduced"] *::after {
+  /* biome-ignore lint/complexity/noImportantStyles: user-chosen reduced motion must win over component animations */
+  animation-duration: 1ms !important;
+  /* biome-ignore lint/complexity/noImportantStyles: user-chosen reduced motion must win over component animations */
+  animation-iteration-count: 1 !important;
+  /* biome-ignore lint/complexity/noImportantStyles: user-chosen reduced motion must win over component animations */
+  transition-duration: 1ms !important;
+}
+:root[data-motion="reduced"] .cf {
+  display: none;
+}

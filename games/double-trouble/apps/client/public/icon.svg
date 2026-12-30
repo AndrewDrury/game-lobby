@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Double Trouble</title>
+  <rect width="512" height="512" rx="112" fill="#4a3bb5"/>
+  <g transform="rotate(-12 190 270)">
+    <rect x="84" y="112" width="208" height="288" rx="34" fill="#fffdf8" stroke="#332a80" stroke-width="12"/>
+    <path d="M166 158h44l-8 98h-28z" fill="#1c2230"/><circle cx="188" cy="292" r="19" fill="#1c2230"/>
+    <path d="M90 344h196v22a28 28 0 0 1-28 28H118a28 28 0 0 1-28-28z" fill="#2468d9"/>
+  </g>
+  <g transform="rotate(12 322 270)">
+    <rect x="220" y="112" width="208" height="288" rx="34" fill="#fffdf8" stroke="#332a80" stroke-width="12"/>
+    <path d="M302 158h44l-8 98h-28z" fill="#1c2230"/><circle cx="324" cy="292" r="19" fill="#1c2230"/>
+    <path d="M226 344h196v22a28 28 0 0 1-28 28H254a28 28 0 0 1-28-28z" fill="#d9363e"/>
+  </g>
+</svg>

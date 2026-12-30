@@ -1,0 +1,1420 @@
+/* The table. Phones: one column that fits the screen; from 600 px: the table and the log side by side. */
+
+.g-game {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overscroll-behavior: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  padding-block: var(--s1) var(--s2);
+}
+.g-top {
+  position: relative;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  min-height: 44px;
+}
+.g-code {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: var(--fw-bold);
+  white-space: nowrap;
+}
+.g-code-room {
+  flex: 0 1 auto;
+  min-width: 3ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.g-code-turn {
+  flex: none;
+}
+.g-code-dot {
+  font-style: normal;
+  white-space: pre;
+}
+.g-code .g-tag {
+  margin-left: var(--s2);
+}
+.g-conn {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--r-pill);
+  background: var(--ink-muted);
+  margin-inline: 2px;
+}
+.g-conn.is-online {
+  background: var(--ok);
+}
+.g-name {
+  font-weight: var(--fw-bold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.g-main,
+.g-table,
+.g-hand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-width: 0;
+}
+.g-main {
+  flex: 1;
+  min-height: 0;
+}
+
+/* ---------- Whose turn ---------- */
+.g-turnbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--s3);
+  flex-wrap: wrap;
+  padding: 6px var(--s3);
+  border-radius: var(--r-button);
+  border: 2px solid var(--turn-other-border);
+  background: var(--turn-other-bg);
+  color: var(--turn-other-fg);
+  line-height: 1.25;
+  transition:
+    background-color var(--t-med) var(--ease-out),
+    color var(--t-med) var(--ease-out);
+}
+.g-turnbar.is-mine {
+  border-color: var(--turn-mine-bg);
+  background: var(--turn-mine-bg);
+  color: var(--turn-mine-fg);
+  animation: g-myturn 520ms var(--ease-spring);
+}
+.g-turnbar.is-offline {
+  border-style: dashed;
+  border-color: var(--danger);
+}
+/* A frozen table looks frozen. */
+.g-turnbar.is-offline ~ .g-main {
+  opacity: 0.6;
+}
+.g-turnbar-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  font-weight: var(--fw-heavy);
+  white-space: pre;
+}
+.g-turnbar-step {
+  font-size: var(--fs-small);
+  overflow-wrap: anywhere;
+}
+.g-paused {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 6px var(--s3);
+  border-radius: var(--r-button);
+  border: 2px dashed var(--btn-border);
+  background: var(--turn-other-bg);
+  color: var(--turn-other-fg);
+  font-weight: var(--fw-bold);
+  line-height: 1.25;
+}
+.g-paused .icon {
+  flex: none;
+}
+
+/* ---------- Cards: a light face in every theme ---------- */
+.cd {
+  --w: 44px;
+  --line: hsl(calc(var(--rank) * 47 + 215) 62% 42%);
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--w);
+  height: calc(var(--w) * 1.36);
+  border-radius: calc(var(--w) * 0.17);
+  border: calc(var(--w) * 0.05) solid var(--line);
+  background: var(--card-face);
+  color: var(--card-ink);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.28);
+  line-height: 1;
+}
+.cd-mini {
+  --w: 21px;
+}
+.cd-big {
+  --w: 76px;
+}
+.cd-face {
+  font-size: calc(var(--w) * 0.56);
+  font-weight: var(--fw-heavy);
+  letter-spacing: -0.04em;
+}
+.cd-symbol {
+  width: calc(var(--w) * 0.58);
+  height: calc(var(--w) * 0.58);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cd-name {
+  max-width: 100%;
+  padding-inline: 2px;
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: var(--fw-bold);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+/* Colour repeats what the shape already says: a thick band under plain numbers … */
+.cd.is-number::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 14%;
+  background: var(--line);
+  border-radius: 0 0 calc(var(--w) * 0.1) calc(var(--w) * 0.1);
+}
+.cd.is-number .cd-face {
+  margin-bottom: 10%;
+}
+/* … a symbol on special numbers … */
+.cd.is-special {
+  --line: var(--card-special);
+  background: var(--card-special-face);
+}
+.cd.is-special .cd-symbol {
+  width: calc(var(--w) * 0.36);
+  height: calc(var(--w) * 0.36);
+  color: var(--card-special);
+}
+.cd-mini.is-special .cd-symbol {
+  width: 9px;
+  height: 9px;
+  stroke-width: 3.4;
+}
+/* … a round red card for minus … */
+.cd.is-minus {
+  --line: var(--card-minus);
+  background: var(--card-minus);
+  color: #fff;
+  border-radius: calc(var(--w) * 0.42);
+}
+.cd.is-minus .cd-face {
+  font-size: calc(var(--w) * 0.46);
+}
+.cd-mini.is-minus .cd-face {
+  font-size: 11px;
+}
+/* … and a dark one with a picture for actions. */
+.cd.is-action {
+  --line: var(--card-action);
+  background: var(--card-action);
+  color: #fff;
+}
+.cd-big .cd-symbol {
+  width: 34px;
+  height: 34px;
+}
+.cd-big.is-special .cd-symbol {
+  width: 20px;
+  height: 20px;
+}
+.cd-big.is-special .cd-face {
+  font-size: 32px;
+}
+.cd.is-empty {
+  border-style: dashed;
+  border-color: var(--ink-muted);
+  background: transparent;
+  box-shadow: none;
+}
+.cd.is-culprit {
+  outline: 3px solid var(--card-minus);
+  outline-offset: 1px;
+  opacity: 1;
+  z-index: 1;
+}
+.cd-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  min-width: 0;
+}
+.cd-line.is-busted .cd:not(.is-culprit, .is-after) {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+.cd.is-flying {
+  position: fixed;
+  z-index: 90;
+  margin: 0;
+  pointer-events: none;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.35);
+}
+
+/* ---------- Tags and points ---------- */
+.g-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  padding: 1px 7px;
+  border: 1px solid currentColor;
+  border-radius: var(--r-pill);
+  font-size: 11px;
+  font-weight: var(--fw-heavy);
+  line-height: 1.35;
+  color: var(--ink-muted);
+}
+.g-tag.is-bust {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--on-danger);
+}
+.g-tag.is-stayed {
+  color: var(--ink);
+}
+.g-tag.is-away {
+  color: var(--danger);
+}
+.g-tag.is-thinking {
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  animation: g-blink 1.2s ease-in-out infinite;
+}
+.g-points {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  flex: none;
+  white-space: nowrap;
+}
+.g-points small {
+  font-size: 0.7em;
+  font-weight: var(--fw-bold);
+  color: var(--ink-muted);
+}
+.g-points-round {
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-weight: var(--fw-bold);
+  animation: g-pop var(--t-med) var(--ease-out);
+}
+.g-points-round.is-bust {
+  background: transparent;
+  color: var(--danger);
+}
+.g-points b {
+  font-weight: var(--fw-heavy);
+}
+
+/* ---------- Opponents: every one of them always in view ---------- */
+.ops {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.op {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "avatar name tag"
+    "avatar points points"
+    "line line line";
+  align-items: center;
+  align-content: start;
+  gap: 1px 6px;
+  min-width: 0;
+  padding: 6px 7px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: var(--e1);
+  font-size: 13px;
+  transition:
+    border-color var(--t-med) var(--ease-out),
+    opacity var(--t-med) var(--ease-out);
+}
+.op > .avh-anchor,
+.op > .av {
+  grid-area: avatar;
+}
+.op-name {
+  grid-area: name;
+}
+.op > .g-tag {
+  grid-area: tag;
+}
+.op > .g-points {
+  grid-area: points;
+}
+.op-line {
+  grid-area: line;
+  min-height: 29px;
+  margin-top: 3px;
+}
+.op.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.op.is-out {
+  background: color-mix(in srgb, var(--paper) 70%, var(--table));
+}
+
+/* ---------- The middle ---------- */
+.stage {
+  display: grid;
+  grid-template-columns: auto auto fit-content(320px);
+  align-items: center;
+  justify-content: center;
+  gap: var(--s3);
+  min-height: 104px;
+}
+.deck {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 68px;
+  border-radius: 9px;
+  border: 3px solid var(--card-face);
+  background:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.16) 0 4px, transparent 4px 10px),
+    var(--card-action);
+  box-shadow:
+    2px 2px 0 var(--card-back-edge),
+    4px 4px 0 var(--card-back-edge),
+    var(--e1);
+  color: #fff;
+  font-weight: var(--fw-heavy);
+  font-variant-numeric: tabular-nums;
+}
+.stage-card {
+  perspective: 500px;
+}
+.stage-card .cd:not(.is-empty) {
+  animation: g-flip 320ms var(--ease-out);
+}
+.stage-text:empty,
+.stage-text:has(> .stage-last:only-child:empty) {
+  display: none;
+}
+.stage-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+.stage-last {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-weight: var(--fw-bold);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+button.stage-last {
+  color: inherit;
+  font: inherit;
+  font-weight: var(--fw-bold);
+  min-height: 44px;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.st-runs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.st-run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-small);
+}
+
+/* ---------- Your cards ---------- */
+.me {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--s2) var(--s3);
+  border: 2px solid transparent;
+}
+.me.is-active {
+  border-color: var(--accent);
+}
+.me.is-out {
+  animation: g-shake 380ms linear;
+}
+.me-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.me-title {
+  font-size: var(--fs-body);
+  white-space: nowrap;
+}
+.me-head .g-points {
+  margin-left: auto;
+  font-size: var(--fs-large);
+}
+.me-cards {
+  display: flex;
+  align-items: center;
+  min-height: 60px;
+}
+.me-hit {
+  padding: 3px var(--s2);
+  border-left: 4px solid var(--danger);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-bold);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  animation: mo-in 260ms var(--ease-out) backwards;
+}
+/* The effect of an option sits in this corner. */
+.me.is-option .me-risk {
+  visibility: hidden;
+}
+.me-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px var(--s3);
+  flex-wrap: wrap;
+  font-size: var(--fs-small);
+}
+.me-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.me-count i {
+  width: 9px;
+  height: 13px;
+  border: 1.5px solid var(--ink-muted);
+  border-radius: 3px;
+}
+.me-count i.is-on {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.me-count .num {
+  margin-left: 4px;
+  color: var(--ink-muted);
+}
+.me-risk {
+  font-weight: var(--fw-bold);
+}
+
+/* ---------- Draw or stay ---------- */
+.g-actionbar {
+  display: flex;
+  gap: var(--s2);
+  min-width: 0;
+}
+.g-actionbar .btn {
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  min-height: 60px;
+}
+.g-actionbar .g-draw {
+  flex-grow: 1.5;
+  font-size: var(--fs-large);
+  animation: g-ready 1.6s ease-in-out infinite;
+}
+.g-actionbar .g-draw:disabled {
+  animation: none;
+}
+.g-nostay {
+  flex: 1 1 0;
+  align-self: center;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-bold);
+  line-height: 1.25;
+}
+.g-btn-main {
+  line-height: 1.2;
+}
+.g-btn-key {
+  display: none;
+  font-size: 11px;
+  font-weight: var(--fw-regular);
+  opacity: 0.8;
+}
+@media (hover: hover) and (min-width: 1024px) {
+  .g-btn-key {
+    display: block;
+  }
+}
+.g-waiting.btn:disabled {
+  border-style: dashed;
+  font-size: var(--fs-small);
+}
+
+/* ---------- A choice: the prompt below, the options on the table ---------- */
+.ch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s2) var(--s3);
+  border: 2px solid var(--accent);
+  animation: mo-in 210ms var(--ease-out) backwards;
+}
+.ch-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.ch-head .cd {
+  animation: g-flip 320ms var(--ease-out);
+}
+.ch-text {
+  min-width: 0;
+}
+.ch-title {
+  font-size: var(--fs-large);
+  line-height: 1.2;
+}
+.ch-help {
+  font-size: var(--fs-small);
+  line-height: 1.3;
+}
+.ch-swap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--s3);
+  font-weight: var(--fw-bold);
+}
+.ch-effect {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 12px;
+  font-weight: var(--fw-bold);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.ch-effect.is-bust {
+  background: var(--danger);
+  color: var(--on-danger);
+  font-weight: var(--fw-heavy);
+}
+/* A whole player */
+.op-pick {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.op.is-option,
+.me.is-option {
+  border-color: var(--accent);
+  animation: g-option 1.3s ease-in-out infinite;
+}
+.me.is-option {
+  position: relative;
+}
+.op.is-option > .ch-effect,
+.me.is-option > .ch-effect {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  font-size: 14px;
+}
+/* The effect repeats this round's points: they make room for it. */
+.op.is-option:has(> .ch-effect) .g-points-round {
+  visibility: hidden;
+}
+.op.is-option > .ch-effect {
+  top: 27px;
+  bottom: auto;
+}
+/* One card */
+.cd-pick {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  cursor: pointer;
+}
+.cd-pick .cd {
+  --w: 32px;
+  animation: g-option 1.3s ease-in-out infinite;
+}
+.cd-pick .ch-effect {
+  padding: 0 4px;
+  font-size: 11px;
+}
+/* With the first card picked, the second is what is missing. */
+.g-game:has(.cd-pick.is-on) .cd-pick:not(.is-on) .cd {
+  animation: none;
+}
+.cd-pick.is-on .cd {
+  animation: none;
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  transform: translateY(-2px);
+}
+@media (hover: hover) {
+  .op-pick:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+  }
+  .cd-pick:hover:not(:disabled) .cd {
+    transform: translateY(-3px);
+  }
+}
+.op-pick:disabled,
+.cd-pick:disabled {
+  cursor: default;
+}
+/* Whoever is no option steps back while you choose. */
+[data-choosing="player"] .op:not(.is-option) {
+  opacity: 0.45;
+}
+[data-choosing="card"] .cd-line > .cd {
+  opacity: 0.45;
+}
+/* The key for each option, in the order of the page: CHOICE_KEYS in fx/keyboard.ts. */
+@counter-style choice {
+  system: fixed;
+  symbols: "1" "2" "3" "4" "5" "6" "7" "8" "9" "Q" "W" "R" "T" "Y" "U" "I" "O" "P" "A" "F" "G" "H"
+    "J" "K" "L" "Z" "X" "V" "B" "N";
+}
+@media (hover: hover) and (min-width: 1024px) {
+  .g-main {
+    counter-reset: choice;
+  }
+  [data-choice] {
+    counter-increment: choice;
+  }
+  [data-choice]::before {
+    content: counter(choice, choice);
+    align-self: center;
+    padding: 0 5px;
+    border: 1px solid var(--btn-border);
+    border-radius: 5px;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: var(--fw-bold);
+    line-height: 1.4;
+  }
+  .op-pick::before {
+    position: absolute;
+    top: -10px;
+    right: 12px;
+  }
+  .cd-pick .cd {
+    --w: 44px;
+  }
+}
+
+/* ---------- Log and toast ---------- */
+.g-log {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  font-size: var(--fs-small);
+}
+.g-log-title {
+  font-size: var(--fs-body);
+  margin-bottom: var(--s2);
+}
+.g-log ol {
+  overflow-anchor: none;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* In a sheet the list scrolls by itself, so that it can start at the newest line. */
+.bs-sheet .g-log ol {
+  max-height: 62dvh;
+}
+.lg {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 3px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.lg > span:last-child {
+  min-width: 0;
+}
+.lg.is-round {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  justify-content: center;
+  margin-top: 4px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--turn-other-border);
+  color: var(--ink-muted);
+  font-weight: var(--fw-heavy);
+}
+.lg.is-bad {
+  color: var(--danger);
+  font-weight: var(--fw-bold);
+}
+.lg.is-good {
+  color: var(--accent);
+  font-weight: var(--fw-heavy);
+}
+.g-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  max-width: calc(100% - 2 * var(--gutter));
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-button);
+  background: var(--danger);
+  color: var(--on-danger);
+  font-weight: var(--fw-bold);
+  z-index: 95;
+}
+
+/* ---------- Scores ---------- */
+.g-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(0 0 0 / 0.45);
+  animation: mo-fade-in 210ms ease-out backwards;
+}
+.g-panel {
+  width: min(100%, 640px);
+  min-width: 0;
+  max-height: calc(100dvh - 60px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  border-radius: var(--r-card) var(--r-card) 0 0;
+  padding-bottom: calc(var(--s4) + env(safe-area-inset-bottom));
+  animation: g-slide var(--t-slow) var(--ease-out);
+}
+.g-results {
+  width: 100%;
+  border-collapse: collapse;
+}
+.g-results th,
+.g-results td {
+  padding: 5px 4px;
+  text-align: center;
+  vertical-align: middle;
+}
+.g-results thead th {
+  font-size: var(--fs-small);
+  color: var(--ink-muted);
+}
+.g-results th[scope="row"],
+.g-results thead th:first-child {
+  text-align: left;
+}
+.g-results tbody tr {
+  border-top: 1px solid var(--turn-other-border);
+}
+.g-results .is-winner {
+  font-weight: var(--fw-heavy);
+}
+.g-results .is-you {
+  background: var(--btn-bg);
+}
+.g-results .g-name {
+  display: inline-block;
+  max-width: 16ch;
+  vertical-align: middle;
+}
+.g-results th[scope="row"] :is(.avh-anchor, .av) {
+  vertical-align: middle;
+}
+.g-round .cd-line {
+  margin-top: 3px;
+}
+.g-round td > b {
+  font-size: var(--fs-large);
+}
+.g-round tbody tr {
+  animation: mo-in 260ms var(--ease-out) backwards;
+}
+.g-round tbody tr:nth-child(2) {
+  animation-delay: 60ms;
+}
+.g-round tbody tr:nth-child(3) {
+  animation-delay: 120ms;
+}
+.g-round tbody tr:nth-child(n + 4) {
+  animation-delay: 180ms;
+}
+/* How far everybody is on the way to 200; the new part grows in. */
+.g-progress {
+  display: block;
+  height: 6px;
+  margin-top: 6px;
+  border-radius: var(--r-pill);
+  background: var(--btn-bg);
+  overflow: hidden;
+}
+.is-you .g-progress {
+  background: var(--paper);
+}
+.g-progress::after {
+  content: "";
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform: scaleX(var(--to));
+  transform-origin: 0 50%;
+  animation: g-progress 900ms var(--ease-out) 350ms backwards;
+}
+.g-sum {
+  display: block;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.g-sum.is-bust {
+  color: var(--danger);
+  font-weight: var(--fw-bold);
+}
+.g-total {
+  font-weight: var(--fw-heavy);
+  font-size: var(--fs-large);
+}
+.g-col-name {
+  display: block;
+  max-width: 9ch;
+  margin-inline: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.g-rounds-scroll {
+  overflow-x: auto;
+}
+.g-over-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s2);
+  flex-wrap: wrap;
+  /* Sticky footer inside the scrolling panel: the buttons never scroll away. */
+  position: sticky;
+  bottom: calc(-1 * (var(--s4) + env(safe-area-inset-bottom)));
+  margin-bottom: calc(-1 * (var(--s4) + env(safe-area-inset-bottom)));
+  padding: var(--s2) 0 calc(var(--s3) + env(safe-area-inset-bottom));
+  background: var(--paper);
+  z-index: 3;
+}
+.g-over-actions .btn {
+  min-width: 150px;
+}
+.g-over-actions .g-next {
+  flex: 1 1 150px;
+  font-size: var(--fs-small);
+}
+
+/* ---------- Rematch ---------- */
+.rematch-popup-backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--s3);
+  background: rgb(0 0 0 / 0.45);
+}
+.rematch-popup {
+  width: min(420px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  border-radius: var(--r-card);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--e2);
+  padding: var(--s4);
+  text-align: center;
+  outline: none;
+  animation: g-pop 260ms var(--ease-out);
+}
+.rematch-popup h2 {
+  margin: var(--s2) 0;
+}
+.rematch-avatar {
+  margin-inline: auto;
+}
+.rematch-popup-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2);
+  margin-top: var(--s3);
+}
+.rematch-highlight {
+  border-radius: var(--r-button);
+  animation: g-ready 1.2s ease-in-out infinite;
+}
+
+/* ---------- Layouts ---------- */
+@media (max-width: 599.98px) {
+  /* The mode matters more than the name of the room. */
+  .g-conn.is-online {
+    display: none;
+  }
+  .g-code .g-tag {
+    margin-left: 4px;
+    padding: 0 5px;
+    font-size: 10px;
+  }
+  .op .g-tag-word {
+    display: none;
+  }
+  .g-code:has(.g-tag) :is(.g-code-room, .g-code-dot) {
+    display: none;
+  }
+  .g-game {
+    height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+  .g-table {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* Room for the glow around the active player. */
+    margin: -3px;
+    padding: 3px;
+  }
+  .g-hand {
+    flex: 0 0 auto;
+    min-height: 0;
+    max-height: 66%;
+  }
+  .me {
+    flex: none;
+  }
+  .stage {
+    position: sticky;
+    bottom: -3px;
+    z-index: 3;
+    margin-block: auto;
+    background: var(--table);
+  }
+  /* Five and more opponents: name, state and points share one row. */
+  .ops:is(.n-5, .n-6, .n-7) .op {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "avatar name tag points"
+      "line line line line";
+    padding: 3px 5px;
+    font-size: 12px;
+  }
+  .ops:is(.n-5, .n-6, .n-7) .g-points {
+    gap: 3px;
+  }
+  .ops:is(.n-5, .n-6, .n-7) .g-points-round {
+    padding: 0 3px;
+  }
+  .ops:is(.n-5, .n-6, .n-7) .g-tag {
+    padding: 0 4px;
+    font-size: 10px;
+  }
+  .ops:is(.n-5, .n-6, .n-7) .op .av img {
+    width: 20px;
+    height: 20px;
+  }
+  .me-cards {
+    min-height: 54px;
+  }
+  .me .cd-mid {
+    --w: 38px;
+  }
+  @media (min-height: 760px) {
+    .ops:is(.n-2, .n-3, .n-4) .cd-mini {
+      --w: 28px;
+    }
+    .ops:is(.n-2, .n-3, .n-4) .op-line {
+      min-height: 38px;
+    }
+    .me .cd-mid {
+      --w: 46px;
+    }
+    .me .is-long .cd-mid {
+      --w: 32px;
+    }
+    .me-cards {
+      min-height: 64px;
+    }
+  }
+  .me .is-long .cd-mid {
+    --w: 30px;
+  }
+  [data-choosing] .me-foot {
+    display: none;
+  }
+  [data-choosing] .me-cards {
+    min-height: 0;
+  }
+  /* The prompt shows the card, so on a full table the middle makes room for the options. */
+  [data-choosing="card"] .stage,
+  .g-game[data-choosing] .ops:is(.n-5, .n-6, .n-7) + .stage {
+    display: none;
+  }
+}
+@media (min-width: 600px) {
+  .g-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(200px, 30%);
+    grid-template-rows: 1fr auto;
+    gap: var(--s3);
+  }
+  .g-side {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    position: relative;
+    min-height: 200px;
+  }
+  /* The log takes the height of the table next to it, whatever its own length. */
+  .g-side .g-log {
+    position: absolute;
+    inset: 0;
+    max-height: calc(100dvh - 130px);
+  }
+  .ops {
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  }
+  .op .cd-mini {
+    --w: 24px;
+  }
+  .g-hand {
+    position: sticky;
+    bottom: 0;
+    align-self: end;
+    padding-bottom: var(--s2);
+    background: var(--table);
+  }
+  .stage {
+    margin-block: auto;
+  }
+  .g-backdrop {
+    align-items: center;
+  }
+  .g-panel {
+    border-radius: var(--r-card);
+  }
+  /* Name and cards side by side, so that eight players need less height. */
+  .g-round .cd-line {
+    float: right;
+    margin: 0;
+  }
+  .g-round .g-progress {
+    clear: both;
+  }
+}
+@media (min-width: 1024px) {
+  .stage {
+    gap: var(--s4);
+    grid-template-columns: auto auto fit-content(360px);
+    min-height: 150px;
+    font-size: 18px;
+  }
+  .stage .cd-big {
+    --w: 100px;
+  }
+  .stage .cd-name {
+    font-size: 14px;
+  }
+  .deck {
+    width: 78px;
+    height: 106px;
+    border-width: 4px;
+    border-radius: 13px;
+    font-size: var(--fs-title);
+  }
+  .op {
+    padding: 9px 11px;
+    font-size: 15px;
+  }
+  .op .cd-mini {
+    --w: 32px;
+  }
+  .op-line {
+    min-height: 44px;
+  }
+  .me .cd-mid {
+    --w: 56px;
+  }
+  .me-cards {
+    min-height: 78px;
+  }
+}
+/* Many players on a low screen: name and points in one row, smaller cards. */
+@media (min-width: 600px) and (max-height: 860px) {
+  .ops:is(.n-5, .n-6, .n-7) .op {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "avatar name tag points"
+      "line line line line";
+    padding: 5px 8px;
+    font-size: 14px;
+  }
+  .ops:is(.n-5, .n-6, .n-7) .cd-mini {
+    --w: 26px;
+  }
+  .ops:is(.n-5, .n-6, .n-7) .op-line {
+    min-height: 36px;
+  }
+  [data-choosing="card"] .ops:is(.n-5, .n-6, .n-7) + .stage {
+    display: none;
+  }
+  .stage {
+    min-height: 100px;
+  }
+  .stage .cd-big {
+    --w: 70px;
+  }
+  .stage .cd-name {
+    font-size: 11px;
+  }
+  .deck {
+    width: 60px;
+    height: 82px;
+  }
+  .me .cd-mid {
+    --w: 48px;
+  }
+  .me-cards {
+    min-height: 66px;
+  }
+}
+/* A phone on its side: everybody else on the left; the deck, your cards and the buttons right. */
+@media (min-width: 600px) and (max-height: 520px) {
+  .g-game {
+    height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    gap: 4px;
+  }
+  .g-top {
+    min-height: 40px;
+  }
+  .g-main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 4px var(--s3);
+  }
+  .g-side {
+    display: none;
+  }
+  .g-table {
+    display: contents;
+  }
+  .ops {
+    grid-area: 1 / 1 / span 2 / auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    min-height: 0;
+    margin: -3px;
+    padding: 3px;
+    overflow-y: auto;
+  }
+  .op {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "avatar name points"
+      "line line tag";
+    padding: 3px 6px;
+  }
+  .op > .g-tag {
+    justify-self: end;
+  }
+  .op .cd-mini {
+    --w: 22px;
+  }
+  .g-hand {
+    grid-area: 2 / 2;
+    position: static;
+    min-height: 0;
+    padding-bottom: 0;
+  }
+  .stage {
+    grid-area: 1 / 2;
+    min-height: 0;
+  }
+  [data-choosing] :is(.stage, .me-foot) {
+    display: none;
+  }
+  .stage .cd-big {
+    --w: 52px;
+  }
+  .stage .cd-name {
+    display: none;
+  }
+  .deck {
+    width: 40px;
+    height: 54px;
+    font-size: 14px;
+  }
+  .me {
+    flex: none;
+    gap: 3px;
+    padding-block: 5px;
+  }
+  .me .cd-mid {
+    --w: 30px;
+  }
+  .me-cards {
+    min-height: 42px;
+  }
+  .g-actionbar .btn {
+    min-height: 50px;
+  }
+}
+@media (max-width: 599.98px) and (max-height: 700px) {
+  .ops:is(.n-6, .n-7) .cd-pick .cd {
+    --w: 26px;
+  }
+  .ops:is(.n-6, .n-7) .op-line {
+    margin-top: 0;
+  }
+  .stage {
+    min-height: 62px;
+    font-size: var(--fs-small);
+  }
+  .stage .cd-big {
+    --w: 45px;
+  }
+  button.stage-last {
+    line-height: 1.2;
+  }
+  .stage .cd-name {
+    display: none;
+  }
+  .deck {
+    width: 40px;
+    height: 54px;
+    font-size: 14px;
+  }
+  .g-actionbar .btn {
+    min-height: 52px;
+  }
+}
+
+/* ---------- Motion ---------- */
+@keyframes g-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes g-pop {
+  0% {
+    transform: scale(0.75);
+  }
+  65% {
+    transform: scale(1.12);
+  }
+}
+@keyframes g-flip {
+  from {
+    transform: rotateY(90deg) scale(0.9);
+  }
+}
+@keyframes g-myturn {
+  0% {
+    transform: scale(0.97);
+  }
+  55% {
+    transform: scale(1.02);
+  }
+}
+@keyframes g-ready {
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 32%, transparent);
+  }
+}
+@keyframes g-option {
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+}
+@keyframes g-progress {
+  from {
+    transform: scaleX(var(--from));
+  }
+}
+@keyframes g-shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+@keyframes g-slide {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) :is(.g-game, .g-backdrop, .rematch-popup-backdrop) *,
+  :root:not([data-motion="full"]) .g-backdrop {
+    animation: none;
+    transition: none;
+  }
+}
