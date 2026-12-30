@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import { games, normalizeBase, ROOT, readyGames } from "../scripts/games.mjs";
+
+test("game ids are unique and safe as a URL path", () => {
+  assert.equal(new Set(games.map((g) => g.id)).size, games.length);
+  for (const { id } of games) {
+    assert.match(id, /^[a-z0-9]+(-[a-z0-9]+)*$/);
+    assert.ok(!["art", "assets"].includes(id), `${id} collides with the lobby's own files`);
+  }
+});
+
+test("every game has cover art, and every ready game exists", () => {
+  for (const { id } of games) {
+    assert.ok(existsSync(join(ROOT, "apps/lobby/public/art", `${id}.svg`)), `art for ${id}`);
+  }
+  for (const g of readyGames) {
+    assert.ok(existsSync(join(ROOT, g.dir, "package.json")), `${g.dir} (run npm run setup)`);
+  }
+});
+
+test("dev ports are unique and leave 5173 to the lobby", () => {
+  const ports = [5173, ...readyGames.map((g) => g.dev.port)];
+  assert.equal(new Set(ports).size, ports.length);
+});
+
+test("normalizeBase always yields surrounding slashes", () => {
+  assert.equal(normalizeBase(), "/");
+  assert.equal(normalizeBase(""), "/");
+  assert.equal(normalizeBase("game-lobby"), "/game-lobby/");
+  assert.equal(normalizeBase("/game-lobby/"), "/game-lobby/");
+});

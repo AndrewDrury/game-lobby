@@ -1,0 +1,3 @@
+[submodule "games/color-dice"]
+	path = games/color-dice
+	url = https://github.com/AndrewDrury/color-dice

@@ -1,0 +1,24 @@
+[
+  {
+    "id": "color-dice",
+    "name": "Color Dice",
+    "blurb": "Roll, cross off numbers in four colored rows, and lock a row before anyone else does.",
+    "players": "2 to 5 players",
+    "status": "ready",
+    "dir": "games/color-dice",
+    "build": { "command": "npm run build", "output": "apps/client/dist" },
+    "dev": {
+      "port": 5174,
+      "client": "npm run dev -w apps/client -- --port 5174",
+      "server": "npm run dev:server"
+    },
+    "devVars": "apps/server/.dev.vars",
+    "serverUrlEnv": "COLOR_DICE_SERVER_URL"
+  },
+  {
+    "id": "double-trouble",
+    "name": "Double Trouble",
+    "blurb": "Push your luck one card at a time. Draw a number you already have and you bust.",
+    "status": "soon"
+  }
+]

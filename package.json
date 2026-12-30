@@ -1,0 +1,23 @@
+{
+  "name": "game-lobby",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "preview": "vite preview apps/lobby --outDir ../../dist",
+    "typecheck": "tsc -p apps/lobby",
+    "lint": "biome check .",
+    "test": "node --test \"test/*.test.mjs\"",
+    "check": "npm run typecheck && npm run lint && npm test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.8",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  }
+}

@@ -1,0 +1,46 @@
+# Game Lobby
+
+One website that holds several games. The lobby is the front page; picking a game opens that game's own full app.
+
+```
+apps/lobby/         the front page (Vite + Preact)
+games/color-dice/   Color Dice, a git submodule of its own repository
+games.json          the list of games: the lobby cards, dev servers and builds all read it
+scripts/            setup, dev and build for the whole site
+```
+
+The site is served as `/` (lobby) and `/<game id>/` (each game). Games are self-contained: own dependencies, own server, own tests.
+
+## Run it
+
+Use the Node version in `.nvmrc` (`nvm use`).
+
+```sh
+git clone --recurse-submodules <this repo>
+npm ci
+npm run setup     # fetches submodules, installs each game, creates local server settings
+npm run dev       # everything on http://localhost:5173
+```
+
+`npm run check` runs typecheck, lint and tests for the lobby. Each game's own checks run inside its folder.
+
+`npm run build` puts the full site in `dist/`; `npm run preview` serves it on http://localhost:4173. The preview serves static files only, so start a game's server separately if you want to create rooms.
+
+## Update Color Dice
+
+Commit and push in the `color-dice` repository as usual, then move this repo to the new version:
+
+```sh
+git submodule update --remote games/color-dice
+git commit -am "Update Color Dice"
+```
+
+## Add a game
+
+1. Put it in `games/<id>/` with its own `package.json` and `package-lock.json`. Its client build must honor `VITE_BASE`, and read its server address from `VITE_SERVER_URL` if it has one.
+2. Add cover art at `apps/lobby/public/art/<id>.svg` (640 by 360).
+3. Add it to `games.json`. `"status": "soon"` shows a card that can't be opened; `"ready"` needs `dir`, `build` and `dev`, with an unused port. `serverUrlEnv` names the variable holding its production server address; pass that variable to the build step in `.github/workflows/deploy.yml` too.
+
+## Deploy
+
+`.github/workflows/deploy.yml` publishes to GitHub Pages on every push to `main`. In the GitHub repository, set Pages to deploy from GitHub Actions and add the variable `COLOR_DICE_SERVER_URL` (the deployed Worker address, no trailing slash). Servers are deployed from each game's own repository or folder.

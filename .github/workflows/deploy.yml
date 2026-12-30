@@ -1,0 +1,69 @@
+name: Check and deploy site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run setup
+      - run: npm run check
+      - name: Work out the Pages path
+        env:
+          REPO: ${{ github.event.repository.name }}
+        run: |
+          case "$REPO" in
+            *.github.io) echo "SITE_BASE=/" >> "$GITHUB_ENV" ;;
+            *) echo "SITE_BASE=/$REPO/" >> "$GITHUB_ENV" ;;
+          esac
+      - name: Require the game server address
+        if: github.ref == 'refs/heads/main'
+        env:
+          COLOR_DICE_SERVER_URL: ${{ vars.COLOR_DICE_SERVER_URL }}
+        run: |
+          if [ -z "$COLOR_DICE_SERVER_URL" ]; then
+            echo "::error::Set the repository variable COLOR_DICE_SERVER_URL to the deployed Worker address."
+            exit 1
+          fi
+      - run: npm run build
+        env:
+          COLOR_DICE_SERVER_URL: ${{ vars.COLOR_DICE_SERVER_URL }}
+          VITE_DEPLOY_VERSION: ${{ github.run_number }}
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
