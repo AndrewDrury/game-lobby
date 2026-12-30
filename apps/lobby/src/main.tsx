@@ -1,5 +1,6 @@
 import { render } from "preact";
 import games from "../../../games.json";
+import { Stats } from "./StatsSection";
 import "./lobby.css";
 
 type Game = (typeof games)[number];
@@ -47,6 +48,7 @@ function Lobby() {
           <GameCard key={g.id} game={g} />
         ))}
       </ul>
+      <Stats />
     </main>
   );
 }

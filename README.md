@@ -41,6 +41,23 @@ git commit -am "Update Color Dice"
 2. Add cover art at `apps/lobby/public/art/<id>.svg` (640 by 360).
 3. Add it to `games.json`. `"status": "soon"` shows a card that can't be opened; `"ready"` needs `dir`, `build` and `dev`, with an unused port. `serverUrlEnv` names the variable holding its production server address; pass that variable to the build step in `.github/workflows/deploy.yml` too.
 
+## Stats
+
+Each finished game is saved in the player's browser, one history per game, under the `historyKey` in `games.json`. A game shows only its own history. The lobby reads all of them (same origin, same `localStorage`) and shows totals, a per-game table and recent games. Nothing is sent to a server, so stats belong to one browser.
+
+A history is a JSON array, oldest first, of:
+
+```ts
+{
+  code: string;          // room code
+  game: number;          // game number in that room; code + game is unique
+  result: "W" | "T" | "L";
+  at: number;            // epoch ms
+  myScore?: number;
+  opponents?: { name: string; score: number }[]; // extra fields are fine
+}
+```
+
 ## Deploy
 
 `.github/workflows/deploy.yml` publishes to GitHub Pages on every push to `main`. In the GitHub repository, set Pages to deploy from GitHub Actions and add the variable `COLOR_DICE_SERVER_URL` (the deployed Worker address, no trailing slash). Servers are deployed from each game's own repository or folder.

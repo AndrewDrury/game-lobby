@@ -21,6 +21,12 @@ test("every game has cover art, and every ready game exists", () => {
   }
 });
 
+test("every game has its own history key", () => {
+  const keys = games.map((g) => g.historyKey);
+  assert.ok(keys.every((k) => typeof k === "string" && k.endsWith(":history")));
+  assert.equal(new Set(keys).size, keys.length);
+});
+
 test("dev ports are unique and leave 5173 to the lobby", () => {
   const ports = [5173, ...readyGames.map((g) => g.dev.port)];
   assert.equal(new Set(ports).size, ports.length);

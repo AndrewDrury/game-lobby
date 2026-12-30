@@ -17,5 +17,6 @@ export default defineConfig({
       ]),
     ),
   },
-  preview: { port: 4173, strictPort: true },
+  // Serve the built games from dist/, not through the dev proxy that preview would inherit.
+  preview: { port: 4173, strictPort: true, proxy: {} },
 });

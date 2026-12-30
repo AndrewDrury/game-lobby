@@ -5,6 +5,7 @@
     "blurb": "Roll, cross off numbers in four colored rows, and lock a row before anyone else does.",
     "players": "2 to 5 players",
     "status": "ready",
+    "historyKey": "colorDice:history",
     "dir": "games/color-dice",
     "build": { "command": "npm run build", "output": "apps/client/dist" },
     "dev": {
@@ -19,6 +20,7 @@
     "id": "double-trouble",
     "name": "Double Trouble",
     "blurb": "Push your luck one card at a time. Draw a number you already have and you bust.",
-    "status": "soon"
+    "status": "soon",
+    "historyKey": "doubleTrouble:history"
   }
 ]

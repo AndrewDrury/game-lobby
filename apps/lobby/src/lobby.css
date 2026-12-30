@@ -7,6 +7,9 @@
   --ink-muted: light-dark(#4b616b, #a3b8c0);
   --accent: light-dark(#0b6473, #6fd3e3);
   --on-accent: light-dark(#ffffff, #08262c);
+  --line: light-dark(#c3d2d7, #33474f);
+  --win: light-dark(#12733f, #6fdc9c);
+  --loss: light-dark(#a8322a, #ff9d94);
   --font: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
@@ -29,6 +32,7 @@ main {
 
 h1,
 h2,
+h3,
 p {
   margin: 0;
 }
@@ -137,6 +141,121 @@ h2 {
 
 .soon {
   padding: 10px 0;
+  font-weight: 700;
+}
+
+.stats {
+  margin-top: 56px;
+}
+
+h3 {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.note {
+  margin-top: 12px;
+  color: var(--ink-muted);
+}
+
+.table-wrap {
+  margin-top: 16px;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+
+thead th {
+  color: var(--ink-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+tfoot th,
+tfoot td {
+  border-bottom: 0;
+  font-weight: 800;
+}
+
+th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.recent-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 36px;
+}
+
+select,
+.more {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--box);
+  color: inherit;
+  font: inherit;
+}
+
+.recent {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recent li {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  gap: 12px;
+  align-items: baseline;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.result {
+  font-weight: 800;
+}
+
+.is-W {
+  color: var(--win);
+}
+
+.is-L {
+  color: var(--loss);
+}
+
+.what {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.what span,
+.recent time {
+  color: var(--ink-muted);
+  font-size: 15px;
+}
+
+.more {
+  margin-top: 16px;
   font-weight: 700;
 }
 
