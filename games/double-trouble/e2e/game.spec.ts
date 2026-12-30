@@ -120,7 +120,7 @@ test("between games: new name and avatar, then the table moves to another game",
   await expect(page.locator(".g-game")).toContainText("Boz");
   await expect(ben.getByRole("button", { name: "You: Boz" })).toBeVisible();
   await expect(ben.locator(".g-game")).toContainText("Anouk");
-  expect(new URL(page.url()).hash).toBe(new URL(ben.url()).hash);
+  expect(page.url()).toBe(ben.url());
   await other.close();
 });
 
