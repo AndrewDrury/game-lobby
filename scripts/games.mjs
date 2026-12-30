@@ -17,7 +17,7 @@ export function normalizeBase(raw = "/") {
 
 /** Environment every game's build and dev client receives. */
 export function gameEnv(game, siteBase) {
-  const env = { ...process.env, VITE_BASE: `${siteBase}${game.id}/` };
+  const env = { ...process.env, VITE_BASE: `${siteBase}${game.id}/`, VITE_LOBBY_URL: siteBase };
   const serverUrl = game.serverUrlEnv && process.env[game.serverUrlEnv];
   if (serverUrl) env.VITE_SERVER_URL = serverUrl;
   return env;
