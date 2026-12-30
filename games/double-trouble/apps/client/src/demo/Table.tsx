@@ -18,6 +18,7 @@ import {
   DEAL_PACE_MS,
   PROFILE_CATS,
   PROFILE_COLORS,
+  type Profile,
   type RematchOffer,
   ROUND_BREAK_MS,
   type ViewMessage,
@@ -25,6 +26,7 @@ import {
 import { useEffect, useReducer, useRef } from "preact/hooks";
 import { DEMO_CODE } from "../game/model";
 import { Board } from "../screens/Game";
+import { otherGames } from "../switchGame";
 import { build, type Scenario } from "./scenarios";
 
 export interface TableOptions {
@@ -73,6 +75,8 @@ export function DemoTable({
   const games = useRef(1);
   const offer = useRef<RematchOffer | null>(null);
   const resyncNext = useRef(true);
+  /** Your own name and avatar, once changed. */
+  const me = useRef<{ name?: string | undefined; profile?: Profile }>({});
   const [, redraw] = useReducer((n: number) => n + 1, 0);
   const s = game.current;
   const you = o.control === "all" ? (s.pending?.seat ?? 0) : 0;
@@ -89,6 +93,15 @@ export function DemoTable({
         fromProfile: { color: "teal", cat: "mad-cat" },
         accepted: [seatId(sc.rematchFrom)],
         expiresAt: Date.now() + 600_000,
+        ...(sc.otherGame
+          ? {
+              to: {
+                game: otherGames()[0]?.id ?? "color-dice",
+                code: DEMO_CODE,
+                invite: "a".repeat(43),
+              },
+            }
+          : {}),
       };
     }
     redraw(0);
@@ -109,7 +122,7 @@ export function DemoTable({
     },
     seats: s.players.map((_, i) => ({
       seatId: seatId(i),
-      name: (sc.longNames && LONG[i]) || (NAMES[i] ?? ""),
+      name: (i === 0 && me.current.name) || (sc.longNames && LONG[i]) || (NAMES[i] ?? ""),
       host: i === 0,
       kind: i === 0 || o.control === "all" || (i === 1 && (sc.away || sc.left)) ? "human" : "cpu",
       online: !(i === 1 && (sc.away || sc.left)),
@@ -120,7 +133,7 @@ export function DemoTable({
         ties: 0,
         losses: s.winners.includes(i) ? 0 : played,
       },
-      profile: {
+      profile: (i === 0 && me.current.profile) || {
         color: PROFILE_COLORS[(i * 3) % PROFILE_COLORS.length] ?? "slate",
         cat: PROFILE_CATS[i % PROFILE_CATS.length] ?? "mad-cat",
       },
@@ -195,6 +208,9 @@ export function DemoTable({
       set(build({ deal: true }, g.players.length, g.rules.brutal, rng));
     } else if (m.type === "rematchDecline") {
       offer.current = null;
+      redraw(0);
+    } else if (m.type === "profile") {
+      me.current = { ...me.current, ...m };
       redraw(0);
     }
     return true;

@@ -1,12 +1,15 @@
 /** Results card over the dimmed table: winners, ranking, every round, Rematch / Back to lobby. */
 import type { ClientMessage, RematchOffer, ViewMessage } from "@dt/protocol";
 import { type ComponentType, Fragment } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { Button } from "../components/Button";
+import { EditSelf } from "../components/EditSelf";
 import { CrownIcon, TieIcon } from "../components/icons";
 import { RematchPopup } from "../components/RematchPopup";
 import type { ResultsRevealProps } from "../components/ResultsReveal";
 import { RoundsTable, ScoreTable } from "../components/ScoreTable";
+import { SwitchGame } from "../components/SwitchGame";
+import { useModalTrap } from "../fx/modal";
 import { seatName, tieInfo } from "../game/model";
 import { celebrationKey, claimCelebration } from "../game/useReveal";
 import { t, useT } from "../i18n";
@@ -27,6 +30,46 @@ let LoadedReveal: ComponentType<ResultsRevealProps> | null = null;
 const revealModule = import("../components/ResultsReveal").then(({ ResultsReveal }) => {
   LoadedReveal = ResultsReveal;
 });
+
+/** Dialog over the results: takes focus, closes with Escape or a tap outside. */
+function Rounds({ view, onClose }: { view: ViewMessage; onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useModalTrap(ref, () => document.querySelector<HTMLElement>(".g-over-actions button"));
+  useEffect(() => {
+    ref.current?.querySelector<HTMLElement>(".g-final-cards-modal button")?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      onClose();
+    };
+    document.addEventListener("keydown", onKey, true);
+    return () => document.removeEventListener("keydown", onKey, true);
+  }, []);
+  return (
+    <div class="g-final-cards-backdrop" ref={ref}>
+      <button
+        type="button"
+        class="g-final-cards-dismiss"
+        aria-label={t("common.close")}
+        onClick={onClose}
+      />
+      <section
+        class="g-final-cards-modal card"
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("over.rounds")}
+      >
+        <div class="row" style={{ justifyContent: "space-between" }}>
+          <h2>{t("over.rounds")}</h2>
+          <Button aria-label={t("common.close")} onClick={onClose}>
+            ✕
+          </Button>
+        </div>
+        <RoundsTable view={view} />
+      </section>
+    </div>
+  );
+}
 
 export function GameOver({
   view,
@@ -55,25 +98,16 @@ export function GameOver({
       active = false;
     };
   }, [celebrating, Reveal]);
-  // An offer needs a clear view; Escape closes the list of rounds wherever the focus is.
+  // An offer needs a clear view.
   useEffect(() => {
     if (rematch) setShowRounds(false);
   }, [rematch !== null]);
-  useEffect(() => {
-    if (!showRounds) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      e.stopPropagation();
-      setShowRounds(false);
-    };
-    document.addEventListener("keydown", onKey, true);
-    return () => document.removeEventListener("keydown", onKey, true);
-  }, [showRounds]);
   const eligible = view.seats.some(
     (s) => s.seatId === view.you.seatId && s.left !== true && s.kind === "human",
   );
   // "Look first, answer later": the offer stays open behind the Rematch button.
   const [laterFor, setLaterFor] = useState<number | null>(null);
+  const later = rematch !== null && laterFor === rematch.expiresAt;
   const actions = (
     <>
       {refusal && !rematch ? (
@@ -84,7 +118,11 @@ export function GameOver({
       <Button onClick={() => setShowRounds(true)}>{t("over.rounds")}</Button>
       {eligible ? (
         <div class={rematchHighlight ? "rematch-highlight" : undefined}>
-          <Button variant="primary" busy={rematchBusy} onClick={onRematch}>
+          <Button
+            variant="primary"
+            busy={rematchBusy}
+            onClick={later ? () => setLaterFor(null) : onRematch}
+          >
             {t("over.rematch")}
           </Button>
         </div>
@@ -122,6 +160,12 @@ export function GameOver({
         <div class="g-over-actions" hidden={celebrating}>
           {actions}
         </div>
+        {eligible && !celebrating && !rematch ? (
+          <div class="g-between">
+            <SwitchGame view={view} send={send} />
+            <EditSelf view={view} send={send} />
+          </div>
+        ) : null}
       </section>
       {celebrating && Reveal ? (
         <Reveal
@@ -130,33 +174,11 @@ export function GameOver({
             setCelebrating(false);
           }}
           actions={actions}
+          trap={!rematch}
         />
       ) : null}
-      {showRounds ? (
-        <div class="g-final-cards-backdrop">
-          <button
-            type="button"
-            class="g-final-cards-dismiss"
-            aria-label={t("common.close")}
-            onClick={() => setShowRounds(false)}
-          />
-          <section
-            class="g-final-cards-modal card"
-            role="dialog"
-            aria-modal="true"
-            aria-label={t("over.rounds")}
-          >
-            <div class="row" style={{ justifyContent: "space-between" }}>
-              <h2>{t("over.rounds")}</h2>
-              <Button aria-label={t("common.close")} onClick={() => setShowRounds(false)}>
-                ✕
-              </Button>
-            </div>
-            <RoundsTable view={view} />
-          </section>
-        </div>
-      ) : null}
-      {rematch && laterFor !== rematch.expiresAt ? (
+      {showRounds ? <Rounds view={view} onClose={() => setShowRounds(false)} /> : null}
+      {rematch && !later ? (
         <RematchPopup
           view={view}
           offer={rematch}

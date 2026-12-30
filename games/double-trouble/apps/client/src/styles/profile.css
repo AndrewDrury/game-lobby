@@ -168,7 +168,7 @@
 }
 .profile-stats div {
   padding: var(--s2);
-  border: 1px solid var(--line);
+  border: 1px solid var(--btn-border);
   border-radius: var(--r);
 }
 .profile-stats dt {
@@ -192,7 +192,7 @@
   gap: var(--s1) var(--s2);
   align-items: center;
   padding: var(--s2);
-  border: 1px solid var(--line);
+  border: 1px solid var(--btn-border);
   border-radius: var(--r);
   min-width: 0;
 }

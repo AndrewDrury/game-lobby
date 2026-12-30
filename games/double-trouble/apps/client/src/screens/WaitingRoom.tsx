@@ -7,8 +7,8 @@ import { Button } from "../components/Button";
 import { ChatControls, ChatLayer } from "../components/ChatButton";
 import { InviteButton } from "../components/CopyButton";
 import { Dialog } from "../components/Dialog";
+import { EditSelfFields } from "../components/EditSelf";
 import { FieldError, requestErrorText } from "../components/Field";
-import { ProfileField } from "../components/ProfileField";
 import { RoomSettings } from "../components/RoomSettings";
 import { type Seat, SeatList } from "../components/SeatList";
 import { SelfBadge } from "../components/SelfBadge";
@@ -305,21 +305,9 @@ export function WaitingRoom({ code }: WaitingRoomProps) {
           ) : null}
         </div>
         <div class="stack">
-          {" "}
           {view ? (
             <section class="card" aria-label={t("profile.title")}>
-              {mine?.profile ? (
-                <ProfileField
-                  value={mine.profile}
-                  taken={view.seats
-                    .filter((s) => s !== mine && !s.left)
-                    .map((s) => s.profile?.color ?? "")}
-                  onChange={(p) => {
-                    send({ type: "profile", profile: p });
-                    rememberProfile(p);
-                  }}
-                />
-              ) : null}
+              <EditSelfFields view={view} send={send} />
             </section>
           ) : null}
         </div>

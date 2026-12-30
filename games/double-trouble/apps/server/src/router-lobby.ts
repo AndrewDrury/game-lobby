@@ -1,6 +1,7 @@
 import type { RateLimitAction } from "@dt/protocol";
 import type { Env } from "./env";
 import { error } from "./http";
+import { hooksEnabled } from "./test-hooks";
 
 /** Actions the Worker asks the per-IP limiter about (C3). `reclaim` shares the `join` bucket. */
 export type LimitedAction = "create" | "join" | "reclaim" | "list" | "ws";
@@ -43,6 +44,8 @@ export async function rateLimit(
   req: Request,
   action: LimitedAction,
 ): Promise<Response | null> {
+  // Browser tests open many rooms from one address.
+  if (hooksEnabled(env) && env.TEST_NO_LIMITS) return null;
   const stub = env.RATE_LIMITER.get(env.RATE_LIMITER.idFromName(clientIp(req)));
   const result = await stub.limit(action);
   return result.ok ? null : rateLimitedResponse(result.retryAfterSec);

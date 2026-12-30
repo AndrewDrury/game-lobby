@@ -137,10 +137,19 @@ export interface ResultsRevealProps {
   actions: ComponentChildren;
   /** Tests: fixes the celebration. */
   kind?: CelebrationKind;
+  /** False while another dialog (the rematch request) is on top. */
+  trap?: boolean;
   rand?: () => number;
 }
 
-export function ResultsReveal({ view, onDone, actions, kind, rand }: ResultsRevealProps) {
+export function ResultsReveal({
+  view,
+  onDone,
+  actions,
+  trap = true,
+  kind,
+  rand,
+}: ResultsRevealProps) {
   useT();
   const reduced = useReducedMotion();
   const { winnerSeats, tie, allTied } = tieInfo(view);
@@ -213,7 +222,7 @@ export function ResultsReveal({ view, onDone, actions, kind, rand }: ResultsReve
   useModalTrap(
     rootRef,
     () => document.querySelector<HTMLElement>(".g-over-actions .btn, .g-over-actions button"),
-    false,
+    trap,
   );
   useEffect(() => {
     const off = onPrefs(() => {
@@ -231,7 +240,7 @@ export function ResultsReveal({ view, onDone, actions, kind, rand }: ResultsReve
   }, [done]);
   // Keep keyboard focus on the primary control.
   useEffect(() => {
-    btnRef.current?.focus();
+    (btnRef.current ?? rootRef.current)?.focus();
   }, [done]);
 
   const name = (p: (typeof ranked)[number]) => seatName(view, p.seat);
@@ -247,6 +256,7 @@ export function ResultsReveal({ view, onDone, actions, kind, rand }: ResultsReve
   return (
     <div
       ref={rootRef}
+      tabIndex={-1}
       class={`cel rv${reduced ? " is-reduced" : ""}`}
       data-testid="celebration"
       data-phase={r.phase}

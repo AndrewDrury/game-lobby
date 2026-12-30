@@ -29,12 +29,13 @@ import {
   type Profile,
   parseClientMessage,
   ROUND_BREAK_MS,
+  type SwitchTo,
 } from "@dt/protocol";
 import { hashToken, randomInt, tokenHashEquals } from "./crypto";
 import type { Env } from "./env";
 import { waitingFor } from "./pause";
 import { RoomChat } from "./room-chat-ops";
-import { isOnline, recolorCpus, takenColors } from "./room-lobby-ops";
+import { findByName, isOnline, recolorCpus, takenColors } from "./room-lobby-ops";
 import { RoomRematch } from "./room-rematch-ops";
 import type { RoomMeta, RoomStore, SeatRecord } from "./room-store";
 import { hooksEnabled } from "./test-hooks";
@@ -298,13 +299,13 @@ export class RoomPlay {
       case "rematch":
         return this.rematch(ws, att.seatId);
       case "rematchRequest":
-        return this.rematchRequest(ws, att.seatId);
+        return this.rematchRequest(ws, att.seatId, msg.to);
       case "rematchAccept":
         return this.rematchAccept(ws, att.seatId);
       case "rematchDecline":
         return this.rematchDecline(ws, att.seatId);
       case "profile":
-        return this.setProfile(ws, att.seatId, msg.profile);
+        return this.setProfile(ws, att.seatId, msg.profile, msg.name);
       case "chat":
       case "react": {
         const r = await this.chat.handle(att.seatId, msg);
@@ -420,17 +421,27 @@ export class RoomPlay {
     await this.save(meta, seats, next);
   }
 
-  /** Lobby only (T-NEW-13). Colours are unique per room (T-NEW-32); legacy duplicates are kept. */
-  private async setProfile(ws: WebSocket, seatId: string, profile: Profile): Promise<void> {
+  /** Not while a game runs. Colours and names are unique per room; computers give way on colours. */
+  private async setProfile(
+    ws: WebSocket,
+    seatId: string,
+    profile: Profile,
+    name?: string,
+  ): Promise<void> {
     const l = await this.load(ws, seatId);
     if (!l) return;
-    if (l.meta.status !== "lobby") return sendError(ws, "E_WRONG_PHASE", "profile");
+    if (l.meta.status === "playing") return sendError(ws, "E_WRONG_PHASE", "profile");
     const taken = takenColors(
       l.seats.filter((s) => s.kind !== "cpu"),
       seatId,
     );
     if (taken.includes(profile.color))
       return sendError(ws, "E_COLOUR_TAKEN", "profile", taken.join(","));
+    if (name !== undefined) {
+      const others = l.seats.filter((s) => s.seatId !== seatId);
+      if (findByName(others, name)) return sendError(ws, "E_NAME_TAKEN", "profile");
+      l.me.name = name;
+    }
     l.me.profile = profile;
     recolorCpus(l.seats);
     await this.d.commit(l.meta, l.seats);
@@ -444,10 +455,10 @@ export class RoomPlay {
     if (err) sendError(ws, err, "rematch");
   }
 
-  private async rematchRequest(ws: WebSocket, seatId: string): Promise<void> {
+  private async rematchRequest(ws: WebSocket, seatId: string, to?: SwitchTo): Promise<void> {
     const l = await this.load(ws, seatId);
     if (!l) return;
-    const err = await this.rematchOps.request(ws, seatId, l.meta, l.seats);
+    const err = await this.rematchOps.request(ws, seatId, l.meta, l.seats, to);
     if (err) sendError(ws, err, "rematchRequest");
   }
 

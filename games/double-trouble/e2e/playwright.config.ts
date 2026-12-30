@@ -30,7 +30,7 @@ export default defineConfig({
       command:
         `rm -rf .wrangler/e2e-${SERVER_PORT} && npx wrangler dev --port ${SERVER_PORT} ` +
         `--inspector-port ${Number(SERVER_PORT) + 2000} --persist-to .wrangler/e2e-${SERVER_PORT} ` +
-        `--var ALLOWED_ORIGINS:${CLIENT_URL} --var ALLOW_TEST_HOOKS:1 --var TEST_PACE_MS:40 ` +
+        `--var ALLOWED_ORIGINS:${CLIENT_URL} --var ALLOW_TEST_HOOKS:1 --var TEST_PACE_MS:40 --var TEST_NO_LIMITS:1 ` +
         `--var PBKDF2_ITERATIONS:1000`,
       cwd: `${ROOT}apps/server`,
       url: `${SERVER_URL}/health`,
@@ -41,7 +41,21 @@ export default defineConfig({
         `npx vite build --outDir node_modules/.e2e-dist --emptyOutDir && ` +
         `npx vite preview --outDir node_modules/.e2e-dist --port ${CLIENT_PORT} --strictPort`,
       cwd: `${ROOT}apps/client`,
-      env: { VITE_SERVER_URL: SERVER_URL },
+      env: {
+        VITE_SERVER_URL: SERVER_URL,
+        // Double Trouble stands in for the site's other game, under another name.
+        VITE_OTHER_GAMES: JSON.stringify([
+          {
+            id: "twin",
+            name: "Twin Trouble",
+            url: "/",
+            server: SERVER_URL,
+            sessions: "doubleTrouble:sessions",
+            min: 3,
+            max: 8,
+          },
+        ]),
+      },
       url: CLIENT_URL,
       timeout: 120_000,
     },

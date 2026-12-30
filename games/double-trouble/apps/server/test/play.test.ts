@@ -242,6 +242,51 @@ describe("leaving and rematch", () => {
     b.close();
   });
 
+  it("everybody agrees to another game: the room stays finished and all are sent there", async () => {
+    const { conns } = await finishedRoom();
+    const [a, b, c] = conns as [Conn, Conn, Conn];
+    const to = { game: "color-dice", code: "ABCDE", invite: "a".repeat(43) };
+    a.send({ type: "rematchRequest" });
+    await b.until(() => b.frames.some((f) => f.type === "rematchOffer" && f.offer !== null));
+    // A different proposal does not count as a yes to the one that is up.
+    b.send({ type: "rematchRequest", to });
+    b.send({ type: "ping" });
+    await b.next("pong");
+    const offers = b.frames.filter((f) => f.type === "rematchOffer");
+    expect(offers.at(-1)).toMatchObject({ offer: { accepted: [a.view().you.seatId] } });
+    b.send({ type: "rematchDecline" });
+    b.send({ type: "rematchRequest", to });
+    await a.until(() => a.frames.some((f) => JSON.stringify(f).includes(to.invite)));
+    a.send({ type: "rematchAccept" });
+    c.send({ type: "rematchAccept" });
+    for (const x of conns) {
+      const end = await x.until(() =>
+        x.frames.find((f) => f.type === "rematchOffer" && f.reason === "started"),
+      );
+      expect(end).toMatchObject({ offer: null, to });
+      expect(x.view().room.status).toBe("finished");
+      x.close();
+    }
+  });
+
+  it("name and avatar can change on the results, not during a game", async () => {
+    const { conns } = await finishedRoom();
+    const [a, b, c] = conns as [Conn, Conn, Conn];
+    const profile = { color: "violet", cat: "cat-gif" };
+    a.send({ type: "profile", profile, name: "Zed" });
+    await b.until(() => b.view().seats[0]?.name === "Zed");
+    expect(b.view().seats[0]?.profile).toEqual(profile);
+    a.send({ type: "rematchRequest" });
+    await b.until(() => b.frames.some((f) => f.type === "rematchOffer" && f.offer !== null));
+    b.send({ type: "rematchAccept" });
+    c.send({ type: "rematchAccept" });
+    await a.until(() => a.view().game?.phase === "PLAYING");
+    a.send({ type: "profile", profile, name: "Late" });
+    expect((await a.next("error")).code).toBe("E_WRONG_PHASE");
+    expect(a.view().seats[0]?.name).toBe("Zed");
+    for (const x of conns) x.close();
+  });
+
   it("everybody agrees to a rematch and totals start at 0", async () => {
     const { room, conns } = await finishedRoom();
     const [a, b, c] = conns as [Conn, Conn, Conn];

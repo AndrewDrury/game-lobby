@@ -23,6 +23,23 @@ describe("T-NEW-30 rematch messages", () => {
     }
   });
 
+  it("a request can name a room in another game, well-formed only", () => {
+    const to = { game: "color-dice", code: "ABCDE", invite: "a".repeat(43) };
+    const parse = (t: unknown) =>
+      parseClientMessage(JSON.stringify({ type: "rematchRequest", to: t }));
+    expect(parse(to)).toEqual({ type: "rematchRequest", to });
+    expect(parse({ ...to, game: "//evil.example" })).toBeNull();
+    expect(parse({ ...to, invite: "x" })).toBeNull();
+    expect(
+      RematchOfferMessageSchema.safeParse({
+        type: "rematchOffer",
+        offer: null,
+        reason: "started",
+        to,
+      }).success,
+    ).toBe(true);
+  });
+
   it("validates rematchOffer strictly (display data only)", () => {
     const ok = RematchOfferMessageSchema.safeParse({ type: "rematchOffer", offer });
     expect(ok.success).toBe(true);

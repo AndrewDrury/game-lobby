@@ -44,6 +44,8 @@ export interface Scenario {
   longNames?: boolean;
   offline?: boolean;
   rematchFrom?: number;
+  /** The request is for another game of the site. */
+  otherGame?: boolean;
 }
 
 export const DEFAULT_LINES: Short[][] = [
@@ -385,6 +387,19 @@ export const SCENARIOS: readonly Scenario[] = [
     name: "Somebody wants a rematch",
     look: "Popup over the results",
     rematchFrom: 1,
+    setup: {
+      lines: [[3]],
+      status: stayed(1, 2, 3, 4, 5, 6, 7),
+      totals: [90, 190, 160, 140, 120, 100, 90, 80],
+    },
+  },
+  {
+    id: "switch",
+    group: "End of the game",
+    name: "Somebody wants to play another game",
+    look: "Popup over the results",
+    rematchFrom: 1,
+    otherGame: true,
     setup: {
       lines: [[3]],
       status: stayed(1, 2, 3, 4, 5, 6, 7),

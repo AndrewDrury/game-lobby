@@ -13,6 +13,8 @@ export interface Env {
   ALLOW_TEST_HOOKS?: string;
   /** Pause between automatic steps in scripted games; needs ALLOW_TEST_HOOKS. */
   TEST_PACE_MS?: string;
+  /** No limits per address; only counts together with ALLOW_TEST_HOOKS. */
+  TEST_NO_LIMITS?: string;
   /** Overrides the PBKDF2 iteration count (tests only). */
   PBKDF2_ITERATIONS?: string;
 }

@@ -1013,13 +1013,15 @@ button.stage-last {
   inset: 0;
   display: grid;
   place-items: center;
-  padding: var(--s3);
+  /* Below the page's buttons (chat, settings), which stay in reach. */
+  padding: calc(env(safe-area-inset-top) + 60px) var(--s3) var(--s3);
   background: rgb(0 0 0 / 0.45);
 }
 .rematch-popup {
   width: min(420px, 100%);
   max-height: 100%;
   overflow-y: auto;
+  scroll-padding-bottom: 96px; /* the sticky footer */
   border-radius: var(--r-card);
   background: var(--paper);
   color: var(--ink);
@@ -1036,10 +1038,54 @@ button.stage-last {
   margin-inline: auto;
 }
 .rematch-popup-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.rematch-popup-actions .btn {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+/* Accept / Not now stay in reach while the name and avatar fields are open. */
+.rematch-popup-foot {
+  position: sticky;
+  z-index: 1;
+  bottom: calc(-1 * var(--s4)); /* covers the popup's padding */
+  margin: var(--s3) calc(-1 * var(--s4)) calc(-1 * var(--s4));
+  padding: var(--s3) var(--s4) var(--s4);
+  background: var(--paper);
+}
+.switch-game {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: var(--s2);
   margin-top: var(--s3);
+}
+/* On the results: both side by side where they fit, the open fields below. */
+.g-between {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s2);
+  margin-top: var(--s4);
+}
+.g-between > div {
+  margin-top: 0;
+}
+.g-between > :has(.pf) {
+  flex: 1 1 100%;
+}
+.switch-game .btn {
+  white-space: normal;
+}
+.edit-self {
+  margin-top: var(--s3);
+  text-align: center;
+}
+.edit-self .pf {
+  margin-top: var(--s3);
+  text-align: start;
 }
 .rematch-highlight {
   border-radius: var(--r-button);
@@ -1048,6 +1094,13 @@ button.stage-last {
 
 /* ---------- Layouts ---------- */
 @media (max-width: 599.98px) {
+  .g-results-card .g-over-actions > * {
+    flex: 1 1 140px;
+  }
+  .g-results-card .g-over-actions .btn {
+    width: 100%;
+    min-width: 0;
+  }
   /* The mode matters more than the name of the room. */
   .g-conn.is-online {
     display: none;

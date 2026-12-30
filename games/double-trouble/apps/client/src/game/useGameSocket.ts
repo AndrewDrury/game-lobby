@@ -57,6 +57,8 @@ export function useGameSocket(code: string, onError: (e: ErrorMessage) => void):
           msg.offer,
           said ? (msg.by ? t("rematch.refused", { name: msg.by }) : t("rematch.none")) : null,
         );
+        const { to } = msg;
+        if (to) void import("../switchGame").then((m) => m.followSwitch(to));
       } else if (routeChat(msg) || routeChatError(msg)) return;
       else if (msg.type === "error") {
         // Unknown/invalid command can mean this tab is running an older build.

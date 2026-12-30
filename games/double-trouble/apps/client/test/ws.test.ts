@@ -110,6 +110,23 @@ describe("GameSocket", () => {
     sock.close();
   });
 
+  it("reconnects when a ping goes unanswered for a whole heartbeat", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const sock = new GameSocket({ baseUrl: "ws://x", WebSocketImpl: Impl });
+    sock.connect(CODE, TOKEN);
+    last().open();
+    last().receive(makeView(1));
+    vi.advanceTimersByTime(25_000);
+    last().receive({ type: "pong" }); // answered: stays up
+    vi.advanceTimersByTime(25_000);
+    expect(sock.status).toBe("online");
+    vi.advanceTimersByTime(25_000); // silence
+    expect(sock.status).toBe("reconnecting");
+    vi.advanceTimersByTime(500);
+    expect(FakeWS.instances).toHaveLength(2);
+    sock.close();
+  });
+
   it.each([
     [4004, "sessionEnded"],
     [4003, "kicked"],

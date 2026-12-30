@@ -1,9 +1,11 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/preact";
+import type { ClientMessage, RematchOffer } from "@dt/protocol";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ProfilePanel } from "../src/components/ProfilePanel";
 import { SeatList } from "../src/components/SeatList";
 import { Settings } from "../src/components/SettingsPanel";
 import { recordResult } from "../src/game/recordResult";
+import { celebrationKey, claimCelebration } from "../src/game/useReveal";
 import {
   _resetHistoryForTests,
   exportTransferCode,
@@ -16,7 +18,8 @@ import {
   recordGame,
   sanitizeHistory,
 } from "../src/history";
-import { GameOver } from "../src/screens/GameOver";
+import { GameOver, type GameOverProps } from "../src/screens/GameOver";
+import { _setOtherGamesForTests, followSwitch, takeAutoJoin } from "../src/switchGame";
 import { CODE, makeGameView } from "./fixtures/views";
 
 beforeEach(() => {
@@ -85,6 +88,106 @@ describe("GameOver record column and device history", () => {
     mount(v); // reload at game over: same game number, no duplicate
     expect(getHistory()).toHaveLength(1);
     expect(historyTotals()).toEqual({ wins: 0, ties: 0, losses: 1 });
+  });
+});
+
+describe("moving to another game", () => {
+  const twin = {
+    id: "twin",
+    name: "Twin Dice",
+    url: "/twin/",
+    server: "http://twin.test",
+    sessions: "twin:sessions",
+    min: 2,
+    max: 5,
+  };
+  afterEach(() => {
+    _setOtherGamesForTests([]);
+    vi.unstubAllGlobals();
+  });
+  const view = () => makeGameView({ players: 3, winners: [1], totals: [120, 204, 50] });
+  const mount = (v: ReturnType<typeof view>, props: Partial<GameOverProps> = {}) => {
+    const send = vi.fn((_: ClientMessage) => true);
+    const onRematch = vi.fn();
+    claimCelebration(celebrationKey(v)); // the reveal has been seen
+    render(
+      <GameOver
+        view={v}
+        rematchBusy={false}
+        send={send}
+        onRematch={onRematch}
+        onHome={() => {}}
+        {...props}
+      />,
+    );
+    return { send, onRematch };
+  };
+  const offerOf = (v: ReturnType<typeof view>): RematchOffer => ({
+    fromSeatId: v.seats[1]?.seatId ?? "",
+    fromName: "Cleo",
+    fromProfile: { color: "teal", cat: "mad-cat" },
+    accepted: [v.seats[1]?.seatId ?? ""],
+    expiresAt: Date.now() + 60_000,
+    to: { game: "twin", code: "ABCDE", invite: "a".repeat(43) },
+  });
+
+  it("opens a room there first and only then replaces the request on the table", async () => {
+    _setOtherGamesForTests([twin]);
+    const v = view();
+    const { to: _, ...rematch } = offerOf(v);
+    let answer: (r: unknown) => void = () => {};
+    const fetchFn = vi.fn((_url: string, _init: RequestInit) => new Promise((r) => (answer = r)));
+    vi.stubGlobal("fetch", fetchFn);
+    const { send } = mount(v, { rematch });
+    fireEvent.click(screen.getByRole("button", { name: "Play Twin Dice instead" }));
+    await waitFor(() => expect(fetchFn).toHaveBeenCalledOnce());
+    expect(send).not.toHaveBeenCalled();
+    const body = JSON.parse(String(fetchFn.mock.calls[0]?.[1].body));
+    expect(body).toMatchObject({ maxPlayers: 3, listed: false });
+    const room = { code: "FGHJK", token: "t".repeat(43), seatId: "seat0009" };
+    answer({ ok: true, json: async () => ({ ...room, inviteKey: "b".repeat(43) }) });
+    await waitFor(() => expect(send).toHaveBeenCalledTimes(2));
+    expect(send.mock.calls.map(([m]) => m)).toEqual([
+      { type: "rematchDecline" },
+      { type: "rematchRequest", to: { game: "twin", code: "FGHJK", invite: "b".repeat(43) } },
+    ]);
+    expect(JSON.parse(localStorage.getItem("twin:sessions") ?? "{}").FGHJK.token).toBe(room.token);
+  });
+
+  it("a game with too few seats is named but cannot be picked", () => {
+    _setOtherGamesForTests([{ ...twin, max: 2 }]);
+    const v = view();
+    v.seats = v.seats.map((s) => ({ ...s, kind: "human" as const }));
+    mount(v);
+    const button = screen.getByRole("button", { name: "Twin Dice is for up to 2 players" });
+    expect((button as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("Rematch after looking at the results asks again instead of agreeing to another game", () => {
+    _setOtherGamesForTests([twin]);
+    const v = view();
+    const { send, onRematch } = mount(v, { rematch: offerOf(v) });
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "Rematch" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Rematch" }));
+    expect(onRematch).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog", { name: "Rematch" }).textContent).toContain(
+      "wants to play Twin Dice next",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Let's play" }));
+    expect(send).toHaveBeenCalledWith({ type: "rematchAccept" });
+  });
+
+  it("follows only known games and joins that room by itself once", () => {
+    _setOtherGamesForTests([twin]);
+    const go = vi.fn();
+    followSwitch({ game: "unknown", code: "ABCDE", invite: "x" }, go);
+    expect(go).not.toHaveBeenCalled();
+    followSwitch({ game: "twin", code: "ABCDE", invite: "x" }, go);
+    expect(go).toHaveBeenCalledWith("/twin/#/join/ABCDE/x");
+    expect(takeAutoJoin("ZZZZZ")).toBe(false);
+    expect(takeAutoJoin("ABCDE")).toBe(true);
+    expect(takeAutoJoin("ABCDE")).toBe(false);
   });
 });
 
