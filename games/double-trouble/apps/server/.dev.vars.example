@@ -1,5 +1,0 @@
-# Copy to .dev.vars (git-ignored). Local-only settings; never put these in wrangler.jsonc.
-# Overrides the prod ALLOWED_ORIGINS (github.io) so the local client can connect.
-ALLOWED_ORIGINS=http://localhost:5173,http://localhost:4173,http://localhost:5175
-ALLOW_TEST_HOOKS=1
-PBKDF2_ITERATIONS=1000

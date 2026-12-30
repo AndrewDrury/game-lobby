@@ -5,7 +5,7 @@ One website that holds several games. The lobby is the front page; picking a gam
 ```
 apps/lobby/             the front page (Vite + Preact)
 games/color-dice/       Color Dice, a git submodule of its own repository
-games/double-trouble/   Double Trouble, a card game that lives in this repository
+games/double-trouble/   Double Trouble, a git submodule of its own repository
 games.json              the list of games: the lobby cards, dev servers and builds all read it
 scripts/                setup, dev and build for the whole site
 ```
@@ -27,22 +27,20 @@ npm run dev       # everything on http://localhost:5173
 
 `npm run build` puts the full site in `dist/`; `npm run preview` serves it on http://localhost:4173. The preview serves static files only, so start a game's server separately if you want to create rooms.
 
-## Update Color Dice
+## Update a game
 
-Commit and push in the `color-dice` repository as usual, then move this repo to the new version:
+Commit and push in the game's own repository ([color-dice](https://github.com/AndrewDrury/color-dice) or [double-trouble](https://github.com/AndrewDrury/double-trouble)) as usual, then move this repo to the new version:
 
 ```sh
-git submodule update --remote games/color-dice
-git commit -am "Update Color Dice"
+git submodule update --remote games/double-trouble
+git commit -am "Update Double Trouble"
 ```
 
-## Work on Double Trouble
-
-Its [README](games/double-trouble/README.md) covers its commands, tests and demo page (`/double-trouble/?demo`, every situation in the game on one page). The rules are in `docs/double-trouble/`.
+Each game's README covers its commands and tests. Double Trouble also has a demo page (`/double-trouble/?demo`, every situation in the game on one page), and its rules are in its `docs/` folder.
 
 ## Add a game
 
-1. Put it in `games/<id>/` with its own `package.json` and `package-lock.json`. Its client build must honor `VITE_BASE`, and read its server address from `VITE_SERVER_URL` if it has one. `VITE_LOBBY_URL` is the address for its link back to the lobby.
+1. Create its own repository and add it as a submodule at `games/<id>/` (`git submodule add <url> games/<id>`), with its own `package.json` and `package-lock.json`. Its client build must honor `VITE_BASE`, and read its server address from `VITE_SERVER_URL` if it has one. `VITE_LOBBY_URL` is the address for its link back to the lobby.
 2. Add cover art at `apps/lobby/public/art/<id>.svg` (640 by 360).
 3. Add it to `games.json`. `"status": "soon"` shows a card that can't be opened; `"ready"` needs `dir`, `build` and `dev`, with an unused port. `serverUrlEnv` names the variable holding its production server address; pass that variable to the build step in `.github/workflows/deploy.yml` too. `seats`, `sessionsKey` and `dev.serverUrl` let a table move between games after a finished game: each build gets the other games of the site in `VITE_OTHER_GAMES`.
 
@@ -65,4 +63,4 @@ A history is a JSON array, oldest first, of:
 
 ## Deploy
 
-`.github/workflows/deploy.yml` publishes to GitHub Pages on every push to `main`. In the GitHub repository, set Pages to deploy from GitHub Actions and add the variables `COLOR_DICE_SERVER_URL` and `DOUBLE_TROUBLE_SERVER_URL` (the deployed Worker addresses, no trailing slash). Until a game's variable is set, the live lobby shows that game as "coming soon"; only Color Dice is required. Servers are deployed from each game's own repository or folder.
+`.github/workflows/deploy.yml` publishes to GitHub Pages on every push to `main`. In the GitHub repository, set Pages to deploy from GitHub Actions and add the variables `COLOR_DICE_SERVER_URL` and `DOUBLE_TROUBLE_SERVER_URL` (the deployed Worker addresses, no trailing slash). Until a game's variable is set, the live lobby shows that game as "coming soon"; only Color Dice is required. Servers are deployed from each game's own repository.

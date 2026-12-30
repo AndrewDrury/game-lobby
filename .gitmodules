@@ -1,3 +1,6 @@
 [submodule "games/color-dice"]
 	path = games/color-dice
 	url = https://github.com/AndrewDrury/color-dice
+[submodule "games/double-trouble"]
+	path = games/double-trouble
+	url = https://github.com/AndrewDrury/double-trouble
